@@ -1,4 +1,4 @@
-const CACHE_VERSION = "darin-pwa-v14.0.0";
+const CACHE_VERSION = "darin-pwa-v17.0.0";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -9,13 +9,14 @@ const APP_SHELL = [
   "./styles/player.min.css",
   "./scripts/palettes.min.js",
   "./scripts/parallax.min.js",
-  "./scripts/player.min.js",
+  "./scripts/player.js",
   "./scripts/pwa.min.js",
   "./scripts/app.min.js",
   "./assets/icons/icon-192.png",
   "./assets/icons/icon-512.png",
   "./assets/icons/apple-touch-icon-180.png",
-  "./assets/icons/icon.svg"
+  "./assets/icons/icon.svg",
+  "./assets/images/video-poster.webp"
 ];
 
 self.addEventListener("install", (event) => {

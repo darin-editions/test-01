@@ -1,0 +1,13 @@
+DARIN PWA — FINAL FILES (SOURCE ONLY)
+
+This package intentionally does NOT include .git.
+Copy the contents of this DARIN-PWA folder into your EXISTING local Git repository folder.
+Do not delete or overwrite that existing repository's .git folder.
+
+Keep .github/workflows/deploy-pages.yml. This project uses GitHub Actions deployment:
+GitHub Repository -> Settings -> Pages -> Source: GitHub Actions.
+
+The old scripts/player.min.js is intentionally not included. Delete that obsolete file from your existing working folder if it remains; index.html now loads scripts/player.js.
+
+The video remains at videos/guide.mp4 and is listed in videos/playlist.json.
+The Service Worker cache version was increased to v16.0.0.

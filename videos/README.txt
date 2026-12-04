@@ -1,1 +1,1 @@
-Place the UV DTF application tutorial video (video_1.mp4, ~49s) as ./videos/guide.mp4 in the project root's videos/ folder before deploying to GitHub Pages.
+Place the tutorial video at ./videos/guide.mp4. The deployed file should be an H.264/AAC MP4 with the moov atom moved to the beginning (faststart). Keep playlist.json in sync if you rename the file.

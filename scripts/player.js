@@ -46,93 +46,13 @@
     const timeReadout = document.getElementById("timeReadout");
     const localInput = document.getElementById("localVideoInput");
 
-    const speeds = [1, 1.25, 0.75];
-    let speedIdx = 0;
-    let uiTimer = null;
-    let currentObjectUrl = null;
-
-    // Zero-Lag Scrubbing State
-    let dragging = false;
-    let wasPlayingBeforeDrag = false;
-    let cachedTrackRect = null;
-    let dragRatio = 0;
-    let visualRafId = null;
-    let lastPreviewSeekAt = 0;
-    let previewSeekTimer = null;
-    let pendingCommitUntil = 0;
-    let playheadRafId = null;
-    let vfcId = null;
-    let lastTimeText = "";
-
-    const renderPlayhead = (ratio, timeSec, durationSec) => {
-      const r = clamp01(ratio);
-      const pct = `${(r * 100).toFixed(3)}%`;
-      if (scrubberFill) scrubberFill.style.width = pct;
-      if (scrubberThumb) {
-        scrubberThumb.style.left = pct;
-        const scale = dragging ? 1.14 : 1;
-        scrubberThumb.style.transform = `translate(-50%, -50%) scale(${scale})`;
-      }
-
-      const d = Number.isFinite(durationSec) && durationSec > 0 ? durationSec : 0;
-      const cur = Number.isFinite(timeSec) && timeSec >= 0 ? timeSec : 0;
-      const nextText = `${formatTime(cur)} / ${formatTime(d)}`;
-      if (nextText !== lastTimeText && timeReadout) {
-        lastTimeText = nextText;
-        timeReadout.textContent = nextText;
-      }
-    };
-
-    const syncBuffered = () => {
-      if (!scrubberBuffer) return;
-      const d = video.duration;
-      if (!Number.isFinite(d) || d <= 0 || !video.buffered || video.buffered.length === 0) {
-        scrubberBuffer.style.width = "0%";
-        return;
-      }
-      const end = video.buffered.end(video.buffered.length - 1);
-      scrubberBuffer.style.width = `${(clamp01(end / d) * 100).toFixed(3)}%`;
-    };
-
-    const formatTime = (sec) => {
-    if (!Number.isFinite(sec) || sec < 0) return "0:00";
-    const m = Math.floor(sec / 60);
-    const s = Math.floor(sec % 60);
-    return `${m}:${String(s).padStart(2, "0")}`;
-  };
-
-  const normalizeVideoPath = (entry) => {
-    if (!entry || typeof entry !== "string") return "";
-    const trimmed = entry.trim();
-    if (trimmed.startsWith("./") || trimmed.startsWith("http://") || trimmed.startsWith("https://")) {
-      return trimmed;
-    }
-    if (trimmed.startsWith("videos/") || trimmed.startsWith("assets/")) {
-      return `./${trimmed}`;
-    }
-    return `./videos/${trimmed}`;
-  };
-
-  const initVideoPlayer = () => {
-    const shell = document.getElementById("playerShell");
-    const stage = document.getElementById("videoStage");
-    const video = document.getElementById("guideVideo");
-    const fallback = document.getElementById("fallbackOverlay");
-    const centerPlayBtn = document.getElementById("centerPlayBtn");
-    const centerPlayIcon = document.getElementById("centerPlayIcon");
-    const playBtn = document.getElementById("playBtn");
-    const playIcon = document.getElementById("playIcon");
-    const muteBtn = document.getElementById("muteBtn");
-    const muteIcon = document.getElementById("muteIcon");
-    const speedBtn = document.getElementById("speedBtn");
-    const fullBtn = document.getElementById("fullBtn");
-    const scrubberWrap = document.getElementById("scrubberWrap");
-    const scrubberTrack = document.getElementById("scrubberTrack");
-    const scrubberFill = document.getElementById("scrubberFill");
-    const scrubberBuffer = document.getElementById("scrubberBuffer");
-    const scrubberThumb = document.getElementById("scrubberThumb");
-    const timeReadout = document.getElementById("timeReadout");
-    const localInput = document.getElementById("localVideoInput");
+    // Playback is always user-initiated. Never autoplay or loop the guide.
+    video.autoplay = false;
+    video.removeAttribute("autoplay");
+    video.loop = false;
+    video.removeAttribute("loop");
+    video.muted = false;
+    video.removeAttribute("muted");
 
     const speeds = [1, 1.25, 0.75];
     let speedIdx = 0;
@@ -154,13 +74,11 @@
 
     const renderPlayhead = (ratio, timeSec, durationSec) => {
       const r = clamp01(ratio);
-      const trackW = cachedTrackRect ? cachedTrackRect.width : scrubberTrack.clientWidth || 1;
       scrubberFill.style.transform = `scaleX(${r.toFixed(4)})`;
       if (scrubberThumb) {
-        const px = (r * trackW).toFixed(2);
-        scrubberThumb.style.setProperty("--thumb-x", `${px}px`);
+        scrubberThumb.style.left = `${(r * 100).toFixed(3)}%`;
         const scale = dragging ? 1.15 : 1;
-        scrubberThumb.style.transform = `translate3d(${px}px, -50%, 0) scale(${scale})`;
+        scrubberThumb.style.transform = `translate3d(-50%, -50%, 0) scale(${scale})`;
       }
       const text = `${formatTime(timeSec)} / ${formatTime(durationSec)}`;
       if (text !== lastTimeText) {
@@ -403,7 +321,6 @@
       stage.classList.remove("is-buffering");
       fitStageToVideo();
       syncPlayUI();
-      if (video.autoplay && video.paused) video.play().catch(() => {});
     });
 
     video.addEventListener("waiting", () => {
@@ -435,11 +352,16 @@
     let candidateIdx = 0;
 
     video.addEventListener("error", () => {
+      const mediaError = video.error;
+      console.error("[DARIN] Video playback error", {
+        code: mediaError?.code ?? null,
+        message: mediaError?.message ?? "Unknown media error",
+        source: video.currentSrc || video.src
+      });
       candidateIdx += 1;
       if (candidateIdx < candidates.length) {
         video.src = candidates[candidateIdx];
         video.load();
-        if (video.autoplay) video.play().catch(() => {});
       } else {
         stage.classList.remove("is-buffering");
         fallback.classList.remove("is-hidden");
@@ -508,9 +430,12 @@
       if (!file) return;
       if (currentObjectUrl) URL.revokeObjectURL(currentObjectUrl);
       currentObjectUrl = URL.createObjectURL(file);
+      video.pause();
       video.src = currentObjectUrl;
+      video.preload = "metadata";
+      video.load();
       fallback.classList.add("is-hidden");
-      video.play().catch(() => {});
+      syncPlayUI();
     });
 
     document.addEventListener("keydown", (e) => {
@@ -553,12 +478,12 @@
 
       candidates = activeCandidates;
       candidateIdx = 0;
-      video.preload = "auto";
+      video.pause();
+      video.autoplay = false;
+      video.loop = false;
+      video.preload = "metadata";
       video.src = candidates[0];
       video.load();
-      if (video.autoplay) {
-        video.play().catch(() => {});
-      }
     };
 
     startVideoSource();
