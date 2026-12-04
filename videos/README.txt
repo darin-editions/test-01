@@ -1,4 +1,1 @@
-DARIN? Tutorial Videos (`./videos/`)
-====================================
-Place your tutorial video here as `guide.mp4` (H.264 MP4, recommended <= 5 MB).
-To use a different filename, list it in `videos/playlist.json` or open `?v=videos/your-file.mp4#player`.
+Place the UV DTF application tutorial video (video_1.mp4, ~49s) as ./videos/guide.mp4 in the project root's videos/ folder before deploying to GitHub Pages.

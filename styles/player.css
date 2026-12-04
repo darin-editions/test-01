@@ -229,7 +229,7 @@
 
 .scrubber-wrap {
   position: relative;
-  height: 26px;
+  height: 28px;
   display: flex;
   align-items: center;
   cursor: pointer;
@@ -241,54 +241,59 @@
 .scrubber-track {
   position: relative;
   width: 100%;
-  height: 4.5px;
-  border-radius: var(--radius-pill);
-  background: rgba(255, 255, 255, 0.2);
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.22);
   overflow: visible;
-  transition: transform 130ms var(--ease-spring);
+  transition: height 140ms var(--ease-spring);
 }
 
 .scrubber-wrap:hover .scrubber-track,
 .scrubber-wrap.is-dragging .scrubber-track {
-  transform: scaleY(1.25);
+  height: 7px;
 }
 
 .scrubber-buffer {
   position: absolute;
-  inset: 0;
-  border-radius: var(--radius-pill);
-  background: rgba(255, 255, 255, 0.24);
-  transform-origin: left center;
-  transform: scaleX(0);
-  will-change: transform;
+  top: 0;
+  left: 0;
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.26);
   pointer-events: none;
+  transition: width 120ms linear;
 }
 
 .scrubber-fill {
   position: absolute;
-  inset: 0;
+  top: 0;
+  left: 0;
+  height: 100%;
+  width: 0%;
+  min-width: 5px;
+  border-radius: 999px;
   background: linear-gradient(90deg, var(--a1), var(--a2));
-  border-radius: var(--radius-pill);
-  transform-origin: left center;
-  transform: scaleX(0);
-  will-change: transform;
+  box-shadow: 0 0 10px rgba(var(--a1-rgb), 0.35);
   pointer-events: none;
 }
 
 .scrubber-thumb {
   position: absolute;
   top: 50%;
-  left: 0;
-  width: 12px;
-  height: 12px;
-  margin-left: -6px;
+  left: 0%;
+  width: 14px;
+  height: 14px;
+  min-width: 14px;
+  min-height: 14px;
+  max-width: 14px;
+  max-height: 14px;
   border-radius: 50%;
   background: var(--a3);
-  border: 1.5px solid rgba(255, 255, 255, 0.85);
-  box-shadow: 0 0 8px rgba(var(--a1-rgb), 0.55), 0 1px 4px rgba(0, 0, 0, 0.6);
-  transform: translate3d(0px, -50%, 0) scale(0);
-  transition: opacity 130ms ease-out;
-  will-change: transform;
+  border: 1.5px solid rgba(255, 255, 255, 0.92);
+  box-shadow: 0 0 10px rgba(var(--a1-rgb), 0.6), 0 2px 6px rgba(0, 0, 0, 0.65);
+  transform: translate(-50%, -50%) scale(0.82);
+  transition: opacity 140ms ease-out, transform 140ms var(--ease-spring);
   pointer-events: none;
   opacity: 0;
 }
@@ -297,6 +302,7 @@
 .scrubber-wrap:focus-visible .scrubber-thumb,
 .scrubber-wrap.is-dragging .scrubber-thumb {
   opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
 }
 
 .controls-row {

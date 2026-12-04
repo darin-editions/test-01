@@ -1,4 +1,4 @@
-const CACHE_VERSION = "darin-pwa-v10.0.0";
+const CACHE_VERSION = "darin-pwa-v14.0.0";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -39,7 +39,7 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
-  if (request.headers.has("range") || url.pathname.endsWith(".mp4") || url.pathname.endsWith(".webm")) {
+  if (request.headers.has("range") || url.pathname.toLowerCase().endsWith(".mp4") || url.pathname.toLowerCase().endsWith(".webm")) {
     event.respondWith(
       fetch(request).catch(() => caches.match(request, { ignoreSearch: true }))
     );
