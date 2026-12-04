@@ -1,0 +1,28 @@
+{
+  "id": "./?source=pwa",
+  "name": "DARIN? — Architectural Blueprint Video App",
+  "short_name": "DARIN?",
+  "description": "DARIN? mobile-first interactive video guide with spatial gyroscope motion and 23 dynamic badge color palettes.",
+  "start_url": "./#player",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["window-controls-overlay", "standalone", "minimal-ui"],
+  "orientation": "portrait",
+  "background_color": "#040812",
+  "theme_color": "#040812",
+  "categories": ["lifestyle", "entertainment", "utilities"],
+  "icons": [
+    {
+      "src": "./assets/icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icons/icon-maskable.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}

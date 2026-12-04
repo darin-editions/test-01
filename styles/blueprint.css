@@ -1,0 +1,298 @@
+/* ==========================================================================
+   DARIN? ARCHITECTURAL CAD BLUEPRINT 2026 — CALMING & HIGH-DETAIL
+   ========================================================================== */
+.parallax-rig {
+  position: fixed;
+  inset: -64px;
+  z-index: 0;
+  pointer-events: none;
+  transform: translate3d(var(--px), var(--py), 0) scale(1.1);
+  will-change: transform;
+}
+
+.parallax-mid {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  transform: translate3d(var(--px2), var(--py2), 0);
+  will-change: transform;
+}
+
+.parallax-fore {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  transform: translate3d(var(--px3), var(--py3), 0);
+  will-change: transform;
+}
+
+.bg-stage {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background:
+    radial-gradient(
+      ellipse 95% 58% at 20% 6%,
+      rgba(var(--a1-rgb), 0.34),
+      transparent 64%
+    ),
+    radial-gradient(
+      ellipse 88% 58% at 82% 92%,
+      rgba(var(--a2-rgb), 0.3),
+      transparent 64%
+    ),
+    radial-gradient(
+      circle at 50% 45%,
+      rgba(var(--tint-rgb), 0.44),
+      transparent 70%
+    ),
+    linear-gradient(
+      170deg,
+      var(--bg-horizon) 0%,
+      var(--bg-mid) 44%,
+      var(--bg-deep) 100%
+    );
+  transition: background 600ms var(--ease-out);
+}
+
+/* Soft Breathing Atmospheric Aurora Mist */
+.ambient-bloom {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.bloom-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(74px);
+  opacity: 0.72;
+  will-change: transform;
+}
+
+.bloom-orb-1 {
+  width: min(76vw, 480px);
+  height: min(76vw, 480px);
+  top: 2%;
+  left: 4%;
+  background: radial-gradient(
+    circle,
+    rgba(var(--a1-rgb), 0.44),
+    rgba(var(--a1-rgb), 0.08) 55%,
+    transparent 76%
+  );
+  animation: calmBreathA 12s ease-in-out infinite alternate;
+}
+
+.bloom-orb-2 {
+  width: min(80vw, 520px);
+  height: min(80vw, 520px);
+  bottom: 4%;
+  right: 2%;
+  background: radial-gradient(
+    circle,
+    rgba(var(--a2-rgb), 0.4),
+    rgba(var(--a2-rgb), 0.07) 55%,
+    transparent 76%
+  );
+  animation: calmBreathB 14s ease-in-out infinite alternate;
+}
+
+.bloom-orb-3 {
+  width: min(56vw, 360px);
+  height: min(56vw, 360px);
+  top: 36%;
+  left: 28%;
+  background: radial-gradient(
+    circle,
+    rgba(var(--a3-rgb), 0.22),
+    transparent 72%
+  );
+  animation: calmBreathA 10s ease-in-out infinite alternate-reverse;
+}
+
+/* Primary + Subdivision Architectural Drafting Grid */
+.bp-grid-major {
+  position: absolute;
+  inset: -120px;
+  background-image:
+    linear-gradient(to right, rgba(var(--a1-rgb), 0.24) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(var(--a1-rgb), 0.24) 1px, transparent 1px),
+    linear-gradient(to right, rgba(var(--a2-rgb), 0.11) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(var(--a2-rgb), 0.11) 1px, transparent 1px);
+  background-size:
+    120px 120px,
+    120px 120px,
+    24px 24px,
+    24px 24px;
+  mask-image: radial-gradient(
+    ellipse 86% 74% at 50% 48%,
+    #000 34%,
+    rgba(0, 0, 0, 0.28) 74%,
+    transparent 100%
+  );
+  -webkit-mask-image: radial-gradient(
+    ellipse 86% 74% at 50% 48%,
+    #000 34%,
+    rgba(0, 0, 0, 0.28) 74%,
+    transparent 100%
+  );
+  animation: bpCalmDrift 22s linear infinite;
+  will-change: transform;
+}
+
+/* Micro-dot Node Intersections on Major Blueprint Grid */
+.bp-grid-nodes {
+  position: absolute;
+  inset: -120px;
+  background-image: radial-gradient(
+    rgba(var(--a3-rgb), 0.55) 1.35px,
+    transparent 1.35px
+  );
+  background-size: 120px 120px;
+  mask-image: radial-gradient(
+    ellipse 80% 68% at 50% 48%,
+    #000 30%,
+    rgba(0, 0, 0, 0.2) 72%,
+    transparent 100%
+  );
+  -webkit-mask-image: radial-gradient(
+    ellipse 80% 68% at 50% 48%,
+    #000 30%,
+    rgba(0, 0, 0, 0.2) 72%,
+    transparent 100%
+  );
+  animation: bpCalmDrift 22s linear infinite;
+  will-change: transform;
+}
+
+.full-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.bp-compass-ring {
+  transform-origin: 500px 500px;
+  animation: compassSlow 48s linear infinite;
+  will-change: transform;
+}
+
+.bp-compass-inner {
+  transform-origin: 500px 500px;
+  animation: compassRev 36s linear infinite;
+  will-change: transform;
+}
+
+/* Calming Silk Light Sweep */
+.bp-scanline {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 190px;
+  z-index: 3;
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    rgba(var(--a2-rgb), 0.08) 55%,
+    rgba(var(--a1-rgb), 0.28) 98%,
+    rgba(var(--a3-rgb), 0.45) 100%
+  );
+  animation: bpCalmScan 7.5s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+/* Multi-Stage Edge & Horizon Fade */
+.bg-fade-mask {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(
+      180deg,
+      rgba(3, 5, 11, 0.55) 0%,
+      transparent 20%,
+      transparent 78%,
+      rgba(3, 5, 11, 0.76) 100%
+    ),
+    radial-gradient(
+      ellipse 88% 76% at 50% 48%,
+      transparent 36%,
+      rgba(3, 5, 11, 0.58) 80%,
+      rgba(2, 3, 8, 0.92) 100%
+    );
+  z-index: 4;
+}
+
+@keyframes calmBreathA {
+  from {
+    transform: translate3d(-16px, -12px, 0) scale(0.96);
+  }
+  to {
+    transform: translate3d(22px, 18px, 0) scale(1.08);
+  }
+}
+
+@keyframes calmBreathB {
+  from {
+    transform: translate3d(18px, 14px, 0) scale(1.06);
+  }
+  to {
+    transform: translate3d(-20px, -16px, 0) scale(0.95);
+  }
+}
+
+@keyframes bpCalmDrift {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(120px, 120px, 0);
+  }
+}
+
+@keyframes compassSlow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes compassRev {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes bpCalmScan {
+  0%,
+  100% {
+    transform: translate3d(0, -18vh, 0);
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.9;
+  }
+  82% {
+    opacity: 0.9;
+  }
+  98% {
+    transform: translate3d(0, 102vh, 0);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .parallax-rig,
+  .parallax-mid,
+  .parallax-fore {
+    transform: none !important;
+  }
+}
