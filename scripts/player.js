@@ -1,3 +1,11 @@
+/*!
+ * DARIN? — Proprietary application source
+ * Copyright (c) 2026 DARIN?. All rights reserved.
+ * SPDX-FileCopyrightText: 2026 DARIN?
+ * SPDX-License-Identifier: LicenseRef-DARIN-Proprietary
+ * See the root LICENSE file for terms.
+ */
+
 (() => {
   const PLAY_SVG = '<path d="M8 5.5v13l10.5-6.5L8 5.5z"/>';
   const PAUSE_SVG = '<rect x="6.5" y="5" width="4" height="14" rx="1"/><rect x="13.5" y="5" width="4" height="14" rx="1"/>';
@@ -13,20 +21,43 @@
     return `${m}:${String(s).padStart(2, "0")}`;
   };
 
+  const APP_BASE_URL = new URL("./", document.baseURI);
+
   const normalizeVideoPath = (entry) => {
     if (!entry || typeof entry !== "string") return "";
     const trimmed = entry.trim();
-    if (trimmed.startsWith("./") || trimmed.startsWith("http://") || trimmed.startsWith("https://")) {
-      return trimmed;
+    if (!trimmed) return "";
+
+    try {
+      const safeInput = trimmed.replaceAll("\\", "/");
+      const rawPath = safeInput.split(/[?#]/, 1)[0];
+      const decodedSegments = rawPath.split("/").map((segment) => decodeURIComponent(segment));
+      if (decodedSegments.some((segment) => segment === "..")) return "";
+
+      const isAbsoluteURL = /^[a-z][a-z0-9+.-]*:/i.test(safeInput) || safeInput.startsWith("//");
+      const isRootPath = safeInput.startsWith("/");
+      const isKnownAppFolder = /^(?:\.\/)?(?:videos|assets)\//i.test(safeInput);
+      const candidate = isAbsoluteURL || isRootPath || safeInput.startsWith("./") || isKnownAppFolder
+        ? safeInput
+        : `./videos/${safeInput}`;
+      const resolved = new URL(candidate, APP_BASE_URL);
+
+      // Keep playlist and query-selected sources inside this app's own origin/scope.
+      // This prevents accidental third-party media requests and path traversal.
+      if (resolved.protocol !== APP_BASE_URL.protocol || resolved.origin !== APP_BASE_URL.origin) return "";
+      if (!resolved.pathname.startsWith(APP_BASE_URL.pathname)) return "";
+
+      const relativePath = resolved.pathname.slice(APP_BASE_URL.pathname.length);
+      return `./${relativePath}${resolved.search}${resolved.hash}`;
+    } catch {
+      return "";
     }
-    if (trimmed.startsWith("videos/") || trimmed.startsWith("assets/")) {
-      return `./${trimmed}`;
-    }
-    return `./videos/${trimmed}`;
   };
 
   const initVideoPlayer = () => {
     const shell = document.getElementById("playerShell");
+    const playerCard = document.getElementById("player");
+    const topbar = document.querySelector(".topbar");
     const stage = document.getElementById("videoStage");
     const video = document.getElementById("guideVideo");
     const fallback = document.getElementById("fallbackOverlay");
@@ -44,6 +75,7 @@
     const scrubberBuffer = document.getElementById("scrubberBuffer");
     const scrubberThumb = document.getElementById("scrubberThumb");
     const timeReadout = document.getElementById("timeReadout");
+    const playerStatus = document.getElementById("playerStatus");
     const localInput = document.getElementById("localVideoInput");
 
     // Playback is always user-initiated. Never autoplay or loop the guide.
@@ -53,11 +85,17 @@
     video.removeAttribute("loop");
     video.muted = false;
     video.removeAttribute("muted");
+    video.controls = false;
+    video.removeAttribute("controls");
+    video.playsInline = true;
+    video.setAttribute("playsinline", "");
 
     const speeds = [1, 1.25, 0.75];
     let speedIdx = 0;
     let uiTimer = null;
     let currentObjectUrl = null;
+    let playRequestPending = false;
+    let playRequestToken = 0;
 
     // Zero-Lag Scrubbing State
     let dragging = false;
@@ -139,38 +177,53 @@
       if (!vw || !vh || document.fullscreenElement) return;
 
       const isPortraitVideo = vh >= vw;
-      const maxBoxW = isPortraitVideo ? 440 : 820;
-      const shellW = shell ? Math.min(shell.clientWidth, maxBoxW) : Math.min(window.innerWidth - 28, maxBoxW);
-      const shellH = shell ? shell.clientHeight : window.innerHeight - 132;
+      // The outer card has a 1px border and 6px padding on each side:
+      // 1 + 6 + 6 + 1 = 14px total frame width/height.
+      const FRAME_INSET = 14;
+      const maxCardWidth = isPortraitVideo ? 440 : 820;
+      const shellWidth = shell ? shell.clientWidth : window.innerWidth - 28;
+      const shellHeight = shell ? shell.clientHeight : window.innerHeight - 132;
+      const cardWidthLimit = Math.min(shellWidth, maxCardWidth);
 
-      const availW = Math.max(180, shellW - 16);
-      const availH = Math.max(180, shellH - 16);
-
+      // Size the video first, then give the card exactly the same measured
+      // inner width. This prevents the outer frame from drifting or appearing
+      // wider on one side on mobile Safari.
+      const availableVideoWidth = Math.max(160, cardWidthLimit - FRAME_INSET);
+      const availableVideoHeight = Math.max(160, shellHeight - FRAME_INSET);
       const ratio = vw / vh;
-      let targetW = availW;
-      let targetH = targetW / ratio;
-
-      if (targetH > availH) {
-        targetH = availH;
-        targetW = targetH * ratio;
-      }
-
-      const finalW = Math.floor(targetW);
-      const finalH = Math.floor(targetH);
+      const finalW = Math.floor(Math.min(availableVideoWidth, availableVideoHeight * ratio));
+      const finalH = Math.floor(finalW / ratio);
 
       stage.style.width = `${finalW}px`;
       stage.style.height = `${finalH}px`;
+      const outerFrameWidth = finalW + FRAME_INSET;
+      if (playerCard) {
+        playerCard.style.width = `${outerFrameWidth}px`;
+        playerCard.style.maxWidth = "100%";
+      }
+      if (topbar) {
+        topbar.style.width = `${outerFrameWidth}px`;
+        topbar.style.maxWidth = "100%";
+      }
+      document.documentElement.style.setProperty("--player-frame-width", `${outerFrameWidth}px`);
       stage.classList.add("has-video");
       stage.classList.toggle("is-narrow", finalW < 270);
       cachedTrackRect = null;
       syncFromVideo();
     };
 
+    const setPlayerStatus = (message = "") => {
+      if (!playerStatus) return;
+      playerStatus.textContent = message;
+      playerStatus.classList.toggle("is-visible", Boolean(message));
+    };
+
     const syncPlayUI = () => {
-      const { paused } = video;
+      const paused = video.paused || video.ended;
       stage.classList.toggle("is-paused", paused);
       centerPlayIcon.innerHTML = paused ? PLAY_SVG : PAUSE_SVG;
       playIcon.innerHTML = paused ? PLAY_SVG : PAUSE_SVG;
+      centerPlayBtn.setAttribute("aria-label", paused ? "Play video" : "Pause video");
       playBtn.setAttribute("aria-label", paused ? "Play" : "Pause");
       playBtn.setAttribute("aria-pressed", String(!paused));
       if (!paused) startPlayheadLoop();
@@ -190,14 +243,70 @@
       uiTimer = setTimeout(() => stage.classList.remove("show-ui"), 850);
     };
 
-    const togglePlay = () => {
-      if (video.paused) {
-        stage.classList.remove("show-ui");
-        clearTimeout(uiTimer);
-        video.play().catch(() => {});
+    const startPlayback = () => {
+      if (playRequestPending || (!video.paused && !video.ended)) return;
+
+      if (video.ended) {
+        try { video.currentTime = 0; } catch {}
+      }
+
+      playRequestPending = true;
+      const requestToken = ++playRequestToken;
+      stage.classList.add("is-starting");
+      setPlayerStatus("");
+      clearTimeout(uiTimer);
+
+      // Call play() synchronously from the user's click/tap so mobile browsers
+      // keep the user-activation permission required for inline playback.
+      let playPromise;
+      try {
+        playPromise = video.play();
+      } catch (error) {
+        playRequestPending = false;
+        stage.classList.remove("is-starting");
+        setPlayerStatus("Playback could not start. Tap Play to try again.");
+        console.warn("[DARIN] Playback request failed", error);
+        syncPlayUI();
+        return;
+      }
+
+      Promise.resolve(playPromise).then(() => {
+        if (requestToken !== playRequestToken) return;
+        playRequestPending = false;
+        stage.classList.remove("is-starting");
+        setPlayerStatus("");
+        syncPlayUI();
+      }).catch((error) => {
+        if (requestToken !== playRequestToken) return;
+        playRequestPending = false;
+        stage.classList.remove("is-starting");
+        if (error?.name !== "AbortError") {
+          setPlayerStatus("Playback could not start. Check the video connection and tap Play to retry.");
+          console.warn("[DARIN] Playback request rejected", error);
+        }
+        syncPlayUI();
+      });
+    };
+
+    const pausePlayback = () => {
+      // Invalidate a still-pending play() promise so it cannot restore stale UI.
+      playRequestToken += 1;
+      playRequestPending = false;
+      stage.classList.remove("is-starting");
+      video.pause();
+      flashUI();
+    };
+
+    const togglePlay = (event) => {
+      if (event) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+
+      if (playRequestPending || (!video.paused && !video.ended)) {
+        pausePlayback();
       } else {
-        video.pause();
-        flashUI();
+        startPlayback();
       }
     };
 
@@ -263,7 +372,7 @@
 
       cachedTrackRect = null;
       if (wasPlayingBeforeDrag) {
-        video.play().catch(() => {});
+        startPlayback();
       }
       flashUI();
     };
@@ -299,6 +408,7 @@
     });
 
     scrubberWrap.addEventListener("pointercancel", finishDrag);
+    scrubberWrap.addEventListener("lostpointercapture", finishDrag);
     scrubberWrap.addEventListener("touchmove", (e) => {
       if (dragging) e.stopPropagation();
     }, { passive: true });
@@ -319,6 +429,7 @@
     video.addEventListener("loadeddata", () => {
       fallback.classList.add("is-hidden");
       stage.classList.remove("is-buffering");
+      setPlayerStatus("");
       fitStageToVideo();
       syncPlayUI();
     });
@@ -326,7 +437,12 @@
     video.addEventListener("waiting", () => {
       if (!dragging) stage.classList.add("is-buffering");
     });
-    video.addEventListener("playing", () => stage.classList.remove("is-buffering"));
+    video.addEventListener("playing", () => {
+      playRequestPending = false;
+      stage.classList.remove("is-buffering", "is-starting");
+      setPlayerStatus("");
+      syncPlayUI();
+    });
     video.addEventListener("canplay", () => stage.classList.remove("is-buffering"));
     video.addEventListener("resize", fitStageToVideo);
 
@@ -346,8 +462,9 @@
     const params = new URLSearchParams(window.location.search);
     const customVideo = params.get("v");
 
-    let candidates = customVideo
-      ? [normalizeVideoPath(customVideo)]
+    const normalizedCustomVideo = normalizeVideoPath(customVideo);
+    let candidates = normalizedCustomVideo
+      ? [normalizedCustomVideo]
       : ["./videos/guide.mp4", "./guide.mp4"];
     let candidateIdx = 0;
 
@@ -358,22 +475,36 @@
         message: mediaError?.message ?? "Unknown media error",
         source: video.currentSrc || video.src
       });
+      playRequestPending = false;
+      playRequestToken += 1;
+      stage.classList.remove("is-starting");
       candidateIdx += 1;
       if (candidateIdx < candidates.length) {
         video.src = candidates[candidateIdx];
         video.load();
       } else {
-        stage.classList.remove("is-buffering");
+        stage.classList.remove("is-buffering", "is-starting");
         fallback.classList.remove("is-hidden");
+        setPlayerStatus("The video could not be loaded. Refresh the page or check the video file.");
       }
     });
 
     video.addEventListener("play", () => {
-      stage.classList.remove("show-ui");
+      playRequestPending = false;
+      stage.classList.remove("show-ui", "is-starting");
       clearTimeout(uiTimer);
       syncPlayUI();
     });
-    video.addEventListener("pause", syncPlayUI);
+    video.addEventListener("pause", () => {
+      playRequestPending = false;
+      stage.classList.remove("is-starting");
+      syncPlayUI();
+    });
+    video.addEventListener("ended", () => {
+      playRequestPending = false;
+      syncPlayUI();
+      flashUI();
+    });
     video.addEventListener("timeupdate", syncFromVideo);
 
     video.addEventListener("progress", () => {
@@ -386,7 +517,9 @@
 
     centerPlayBtn.addEventListener("click", togglePlay);
     playBtn.addEventListener("click", togglePlay);
-    video.addEventListener("click", togglePlay);
+    video.addEventListener("click", (event) => {
+      if (event.target === video) togglePlay(event);
+    });
     stage.addEventListener("pointerdown", flashUI, { passive: true });
 
     muteBtn.addEventListener("click", () => {
@@ -399,6 +532,7 @@
       speedIdx = (speedIdx + 1) % speeds.length;
       video.playbackRate = speeds[speedIdx];
       speedBtn.textContent = `${speeds[speedIdx]}x`;
+      speedBtn.setAttribute("aria-label", `Playback speed: ${speeds[speedIdx]}x`);
       flashUI();
     });
 
@@ -430,7 +564,11 @@
       if (!file) return;
       if (currentObjectUrl) URL.revokeObjectURL(currentObjectUrl);
       currentObjectUrl = URL.createObjectURL(file);
+      playRequestToken += 1;
+      playRequestPending = false;
       video.pause();
+      stage.classList.remove("is-starting", "is-buffering");
+      setPlayerStatus("");
       video.src = currentObjectUrl;
       video.preload = "metadata";
       video.load();
@@ -439,8 +577,12 @@
     });
 
     document.addEventListener("keydown", (e) => {
-      if (e.target.tagName === "INPUT") return;
-      if (e.code === "Space" || e.key === "k") {
+      const target = e.target;
+      const interactiveTarget = target instanceof Element && target.closest(
+        'button, input, textarea, select, [contenteditable="true"], [role="slider"]'
+      );
+      if (interactiveTarget || e.altKey || e.ctrlKey || e.metaKey || e.defaultPrevented) return;
+      if (e.code === "Space" || e.key.toLowerCase() === "k") {
         e.preventDefault();
         togglePlay();
       } else if (e.key === "m") {
@@ -457,8 +599,8 @@
         ? ["./videos/guide.mp4", "./guide.mp4", "../videos/guide.mp4"]
         : ["./videos/guide.mp4", "./guide.mp4"];
 
-      let activeCandidates = customVideo
-        ? [normalizeVideoPath(customVideo)]
+      let activeCandidates = normalizedCustomVideo
+        ? [normalizedCustomVideo]
         : defaultCandidates;
 
       if (!isFileProtocol && !customVideo && typeof fetch === "function") {

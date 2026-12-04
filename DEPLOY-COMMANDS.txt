@@ -1,0 +1,19 @@
+DARIN? — GITHUB PAGES UPDATE
+
+1) Back up the current project folder.
+2) Keep the existing .git folder in your current local repository. Do not copy a .git folder from this release archive.
+3) Replace the current project files with the contents of this archive. Keep the .git folder. Remove the old duplicate .github/workflows/deploy-pages.yml only if GitHub Pages is configured to deploy from the main branch.
+4) In GitHub Repository Settings > Pages, use: Deploy from a branch / main / /(root).
+5) Open a VS Code terminal at the repository root and run these commands in order:
+
+   git status
+   git add -A
+   git diff --cached --check
+   git diff --cached --stat
+   git commit -m "Audit and modernize DARIN PWA for 2026"
+   git push origin main
+
+6) Open GitHub Actions and confirm the built-in "pages build and deployment" run is green.
+7) Hard-refresh the live site. On iOS, if an installed PWA still shows stale content, close it fully and reopen it after the new Service Worker activates.
+
+The archive does not contain .git and does not perform a commit or push on your behalf.

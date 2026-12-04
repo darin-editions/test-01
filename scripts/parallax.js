@@ -1,3 +1,11 @@
+/*!
+ * DARIN? — Proprietary application source
+ * Copyright (c) 2026 DARIN?. All rights reserved.
+ * SPDX-FileCopyrightText: 2026 DARIN?
+ * SPDX-License-Identifier: LicenseRef-DARIN-Proprietary
+ * See the root LICENSE file for terms.
+ */
+
 (() => {
   const clamp = (val, min, max) => Math.max(min, Math.min(max, val));
 
@@ -9,6 +17,7 @@
     const midEl = document.getElementById("parallaxMid");
     const cardEl = document.getElementById("player");
     const motionGate = document.getElementById("motionGate");
+    const motionGateBtn = document.getElementById("motionGateBtn");
     if (!rigEl) return;
 
     let targetX = 0;
@@ -24,6 +33,7 @@
     let orientationReceived = false;
     let sensorActive = false;
     let rafId = null;
+    const supportsFinePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
 
     const scheduleFrame = () => {
       if (window.DARIN_SCRUBBING) return;
@@ -48,7 +58,7 @@
 
       rigEl.style.transform = `translate3d(${shiftX}px, ${shiftY}px, 0) scale(1.12)`;
       if (midEl) midEl.style.transform = `translate3d(${midX}px, ${midY}px, 0)`;
-      if (cardEl) cardEl.style.transform = `rotateX(${tiltX}deg) rotateY(${tiltY}deg)`;
+      if (cardEl) cardEl.style.transform = supportsFinePointer ? `rotateX(${tiltX}deg) rotateY(${tiltY}deg)` : "none";
 
       if (Math.abs(dx) > 0.001 || Math.abs(dy) > 0.001) {
         scheduleFrame();
@@ -141,20 +151,47 @@
     if (needsOrientationPerm || needsMotionPerm) {
       // First check silently if already permitted in this session
       requestIOSPermissions().then((granted) => {
-        if (granted || !motionGate) return;
-        motionGate.classList.add("is-visible");
+        if (granted || !motionGate || !motionGateBtn) return;
 
-        let handled = false;
-        const onGateClick = async (e) => {
-          if (handled) return;
-          handled = true;
-          e.preventDefault();
-          e.stopPropagation();
-          await requestIOSPermissions();
-          motionGate.classList.remove("is-visible");
+        const previouslyFocused = document.activeElement;
+        const closeMotionGate = () => {
+          motionGate.hidden = true;
+          motionGate.removeEventListener("keydown", trapMotionGateFocus);
+          if (previouslyFocused instanceof HTMLElement && previouslyFocused !== document.body) {
+            previouslyFocused.focus({ preventScroll: true });
+          }
+        };
+        const trapMotionGateFocus = (event) => {
+          if (event.key === "Escape") {
+            event.preventDefault();
+            closeMotionGate();
+          } else if (event.key === "Tab") {
+            // The dialog has one action; keep keyboard focus inside while modal.
+            event.preventDefault();
+            motionGateBtn.focus({ preventScroll: true });
+          }
         };
 
-        motionGate.addEventListener("click", onGateClick, { once: true });
+        motionGate.hidden = false;
+        motionGate.addEventListener("keydown", trapMotionGateFocus);
+        motionGateBtn.focus({ preventScroll: true });
+
+        let handled = false;
+        const onGateClick = async (event) => {
+          if (handled) return;
+          handled = true;
+          event.preventDefault();
+          event.stopPropagation();
+          motionGateBtn.disabled = true;
+          try {
+            await requestIOSPermissions();
+          } finally {
+            motionGateBtn.disabled = false;
+            closeMotionGate();
+          }
+        };
+
+        motionGateBtn.addEventListener("click", onGateClick, { once: true });
       });
     } else {
       bindSensors();
@@ -169,13 +206,17 @@
       scheduleFrame();
     };
 
-    window.addEventListener("pointermove", (e) => {
-      if (e.pointerType !== "touch") onDesktopMove(e.clientX, e.clientY);
-    }, { passive: true });
-
-    window.addEventListener("mousemove", (e) => {
-      onDesktopMove(e.clientX, e.clientY);
-    }, { passive: true });
+    if ("PointerEvent" in window) {
+      window.addEventListener("pointermove", (event) => {
+        if (event.pointerType === "mouse" || event.pointerType === "pen") {
+          onDesktopMove(event.clientX, event.clientY);
+        }
+      }, { passive: true });
+    } else {
+      window.addEventListener("mousemove", (event) => {
+        onDesktopMove(event.clientX, event.clientY);
+      }, { passive: true });
+    }
 
     window.addEventListener("touchmove", (e) => {
       if (sensorActive || window.DARIN_SCRUBBING || !e.touches || !e.touches[0]) return;

@@ -1,3 +1,11 @@
+/*!
+ * DARIN? — Proprietary application source
+ * Copyright (c) 2026 DARIN?. All rights reserved.
+ * SPDX-FileCopyrightText: 2026 DARIN?
+ * SPDX-License-Identifier: LicenseRef-DARIN-Proprietary
+ * See the root LICENSE file for terms.
+ */
+
 (() => {
   const COLOR_PALETTES = [
     { id: "01", deep: "#13071F", mid: "#2B1242", horizon: "#4D1D72", tint: "130, 38, 150", a1: "#F43F8E", a1Rgb: "244, 63, 142", a2: "#FF9E5E", a2Rgb: "255, 158, 94", a3: "#FFF5EB", a3Rgb: "255, 245, 235", a4: "#38BDF8", a4Rgb: "56, 189, 248", ink: "#190826", surface: "rgba(28, 12, 44, 0.76)" },
