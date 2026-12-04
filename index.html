@@ -8,155 +8,63 @@
     />
     <meta id="metaThemeColor" name="theme-color" content="#040812" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta
-      name="apple-mobile-web-app-status-bar-style"
-      content="black-translucent"
-    />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="DARIN?" />
-    <title>DARIN? — Architectural Blueprint Video Player</title>
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="msapplication-TileColor" content="#040812" />
+    <meta name="msapplication-TileImage" content="./assets/icons/icon-144.png" />
+    <title>DARIN? — Video Guide</title>
 
     <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" type="image/png" sizes="32x32" href="./assets/icons/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="./assets/icons/icon-192.png" />
     <link rel="icon" type="image/svg+xml" href="./assets/icons/icon.svg" />
-    <link rel="apple-touch-icon" href="./assets/icons/icon.svg" />
+    <link rel="apple-touch-icon" sizes="180x180" href="./assets/icons/apple-touch-icon-180.png" />
 
     <link rel="stylesheet" href="./styles/tokens.css" />
     <link rel="stylesheet" href="./styles/blueprint.css" />
     <link rel="stylesheet" href="./styles/player.css" />
   </head>
   <body>
-    <!-- Multi-Depth Spatial Parallax & Calming Architectural CAD Blueprint Background -->
-    <div class="parallax-rig" aria-hidden="true">
+    <!-- Always-On Lightweight GPU Parallax & Blueprint Background -->
+    <div id="parallaxRig" class="parallax-rig" aria-hidden="true">
       <div class="bg-stage">
-        <div class="ambient-bloom">
-          <div class="bloom-orb bloom-orb-1"></div>
-          <div class="bloom-orb bloom-orb-2"></div>
-          <div class="bloom-orb bloom-orb-3"></div>
-        </div>
-
-        <!-- Layer 1: Major + Subdivision CAD Grid & Intersection Nodes -->
         <div class="bp-grid-major"></div>
         <div class="bp-grid-nodes"></div>
 
-        <!-- Layer 2: Mid-depth Architectural Geometry, Golden-Ratio Arcs & Coordinate Ticks -->
-        <div class="parallax-mid">
-          <svg
-            class="full-svg"
-            viewBox="0 0 1000 1000"
-            preserveAspectRatio="xMidYMid slice"
-          >
+        <div id="parallaxMid" class="parallax-mid">
+          <svg class="full-svg" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid slice">
             <defs>
               <linearGradient id="bpGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop
-                  id="bpStop1"
-                  offset="0%"
-                  stop-color="#6CB4FF"
-                  stop-opacity="0.65"
-                />
-                <stop
-                  id="bpStop2"
-                  offset="50%"
-                  stop-color="#F3DFB9"
-                  stop-opacity="0.28"
-                />
-                <stop
-                  id="bpStop3"
-                  offset="100%"
-                  stop-color="#D4B886"
-                  stop-opacity="0.65"
-                />
+                <stop id="bpStop1" offset="0%" stop-color="#6CB4FF" stop-opacity="0.65" />
+                <stop id="bpStop2" offset="50%" stop-color="#F3DFB9" stop-opacity="0.28" />
+                <stop id="bpStop3" offset="100%" stop-color="#D4B886" stop-opacity="0.65" />
               </linearGradient>
             </defs>
 
-            <!-- Precision Drafting Axes -->
             <g stroke="url(#bpGrad)" stroke-width="0.9" stroke-opacity="0.32">
               <line x1="500" y1="0" x2="500" y2="1000" stroke-dasharray="4 8" />
               <line x1="0" y1="500" x2="1000" y2="500" stroke-dasharray="4 8" />
-              <rect
-                x="190"
-                y="130"
-                width="620"
-                height="740"
-                rx="28"
-                fill="none"
-                stroke-opacity="0.28"
-              />
             </g>
 
-            <!-- Outer Architectural Compass Ring -->
             <g class="bp-compass-ring" fill="none" stroke="url(#bpGrad)">
-              <circle
-                cx="500"
-                cy="500"
-                r="395"
-                stroke-width="1.15"
-                stroke-dasharray="10 14"
-                stroke-opacity="0.52"
-              />
-              <circle
-                cx="500"
-                cy="105"
-                r="4"
-                fill="#F3DFB9"
-                fill-opacity="0.7"
-              />
-              <circle
-                cx="500"
-                cy="895"
-                r="4"
-                fill="#F3DFB9"
-                fill-opacity="0.7"
-              />
+              <circle cx="500" cy="500" r="395" stroke-width="1.15" stroke-dasharray="10 14" stroke-opacity="0.5" />
+              <circle cx="500" cy="105" r="4" fill="#F3DFB9" fill-opacity="0.7" />
+              <circle cx="500" cy="895" r="4" fill="#F3DFB9" fill-opacity="0.7" />
             </g>
 
-            <!-- Inner Counter-Rotating CAD Protractor -->
             <g class="bp-compass-inner" fill="none" stroke="url(#bpGrad)">
-              <circle
-                cx="500"
-                cy="500"
-                r="285"
-                stroke-width="1.2"
-                stroke-dasharray="28 12 4 12"
-                stroke-opacity="0.58"
-              />
-              <circle
-                cx="500"
-                cy="500"
-                r="215"
-                stroke-width="0.9"
-                stroke-opacity="0.32"
-              />
+              <circle cx="500" cy="500" r="285" stroke-width="1.2" stroke-dasharray="28 12 4 12" stroke-opacity="0.54" />
+              <circle cx="500" cy="500" r="215" stroke-width="0.9" stroke-opacity="0.3" />
             </g>
-          </svg>
-        </div>
 
-        <!-- Layer 3: Foreground Calibration Crosshairs & Golden Ratio Frame -->
-        <div class="parallax-fore">
-          <svg
-            class="full-svg"
-            viewBox="0 0 1000 1000"
-            preserveAspectRatio="xMidYMid slice"
-          >
-            <g
-              data-stroke-a1
-              stroke="#6CB4FF"
-              stroke-width="1.35"
-              stroke-opacity="0.65"
-              fill="none"
-            >
-              <!-- Corner Drafting Registration Brackets -->
+            <g data-stroke-a1 stroke="#6CB4FF" stroke-width="1.3" stroke-opacity="0.58" fill="none">
               <path d="M140 175 V140 H175" />
               <path d="M860 175 V140 H825" />
               <path d="M140 825 V860 H175" />
               <path d="M860 825 V860 H825" />
             </g>
-            <g
-              data-stroke-a2
-              stroke="#D4B886"
-              stroke-width="1.2"
-              stroke-opacity="0.62"
-              fill="none"
-            >
-              <!-- Micro Crosshairs -->
+            <g data-stroke-a2 stroke="#D4B886" stroke-width="1.15" stroke-opacity="0.55" fill="none">
               <path d="M260 248v24M248 260h24" />
               <path d="M740 248v24M728 260h24" />
               <path d="M260 728v24M248 740h24" />
@@ -165,48 +73,22 @@
           </svg>
         </div>
 
-        <div class="bp-scanline"></div>
         <div class="bg-fade-mask"></div>
       </div>
     </div>
 
-    <!-- Brand Header -->
+    <!-- Clean Minimal Brand Header (Zero clutter, safe-area protected) -->
     <header class="topbar">
       <a href="#player" class="brand-lockup" aria-label="DARIN?">
         <span class="brand-dot" aria-hidden="true"></span>
         <span class="brand-name">DARIN<span>?</span></span>
       </a>
-
-      <div class="topbar-right">
-        <button
-          id="installAppBtn"
-          class="pill-action"
-          type="button"
-          aria-label="Install DARIN? App"
-        >
-          INSTALL
-        </button>
-        <button
-          id="motionPermBtn"
-          class="pill-action"
-          type="button"
-          aria-label="Enable 3D tilt motion"
-        >
-          3D TILT
-        </button>
-        <span class="spec-tag">BLUEPRINT // 2026</span>
-      </div>
+      <button id="installAppBtn" class="install-pill" type="button" aria-label="Install DARIN? App">INSTALL</button>
     </header>
 
     <!-- Mobile-First Video Player -->
     <main class="player-shell">
-      <div class="player-halo" aria-hidden="true"></div>
-      <section
-        id="player"
-        tabindex="-1"
-        class="player-card"
-        aria-label="DARIN? Video Player"
-      >
+      <section id="player" tabindex="-1" class="player-card" aria-label="DARIN? Video Player">
         <div id="videoStage" class="video-stage is-paused">
           <video
             id="guideVideo"
@@ -218,20 +100,8 @@
             aria-label="DARIN? tutorial video"
           ></video>
 
-          <button
-            id="centerPlayBtn"
-            class="center-play-btn"
-            type="button"
-            aria-label="Play or pause video"
-          >
-            <svg
-              id="centerPlayIcon"
-              width="28"
-              height="28"
-              viewBox="0 0 24 24"
-              fill="currentColor"
-              aria-hidden="true"
-            >
+          <button id="centerPlayBtn" class="center-play-btn" type="button" aria-label="Play or pause video">
+            <svg id="centerPlayIcon" width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
               <path d="M8 5.5v13l10.5-6.5L8 5.5z" transform="translate(1,0)" />
             </svg>
           </button>
@@ -255,41 +125,13 @@
 
             <div class="controls-row">
               <div class="controls-left">
-                <button
-                  id="playBtn"
-                  class="ctrl-btn"
-                  type="button"
-                  aria-label="Play"
-                >
-                  <svg
-                    id="playIcon"
-                    width="18"
-                    height="18"
-                    viewBox="0 0 24 24"
-                    fill="currentColor"
-                    aria-hidden="true"
-                  >
+                <button id="playBtn" class="ctrl-btn" type="button" aria-label="Play">
+                  <svg id="playIcon" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                     <path d="M8 5.5v13l10.5-6.5L8 5.5z" />
                   </svg>
                 </button>
-                <button
-                  id="muteBtn"
-                  class="ctrl-btn"
-                  type="button"
-                  aria-label="Unmute audio"
-                >
-                  <svg
-                    id="muteIcon"
-                    width="18"
-                    height="18"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    aria-hidden="true"
-                  >
+                <button id="muteBtn" class="ctrl-btn" type="button" aria-label="Unmute audio">
+                  <svg id="muteIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
                     <line x1="23" y1="9" x2="17" y2="15" />
                     <line x1="17" y1="9" x2="23" y2="15" />
@@ -299,34 +141,10 @@
               </div>
 
               <div class="controls-right">
-                <button
-                  id="speedBtn"
-                  class="ctrl-btn is-accent"
-                  type="button"
-                  aria-label="Playback speed"
-                >
-                  1x
-                </button>
-                <button
-                  id="fullBtn"
-                  class="ctrl-btn"
-                  type="button"
-                  aria-label="Toggle fullscreen"
-                >
-                  <svg
-                    width="17"
-                    height="17"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    aria-hidden="true"
-                  >
-                    <path
-                      d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"
-                    />
+                <button id="speedBtn" class="ctrl-btn is-accent" type="button" aria-label="Playback speed">1x</button>
+                <button id="fullBtn" class="ctrl-btn" type="button" aria-label="Toggle fullscreen">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3" />
                   </svg>
                 </button>
               </div>
@@ -338,27 +156,18 @@
             <div>
               <div class="fallback-title">DARIN? Video Player</div>
               <p class="fallback-desc" style="margin-top: 6px">
-                Upload <code style="color: var(--a3)">guide.mp4</code> next to
-                <code style="color: var(--a3)">index.html</code> (or in
-                <code style="color: var(--a3)">assets/video/</code>), or test a
-                local file below.
+                Put your video in <code style="color: var(--a3)">videos/guide.mp4</code>, or select a local file below.
               </p>
             </div>
             <label class="upload-pill">
               <span>Preview Local Video</span>
-              <input
-                id="localVideoInput"
-                type="file"
-                accept="video/mp4,video/webm,video/*"
-                hidden
-              />
+              <input id="localVideoInput" type="file" accept="video/mp4,video/webm,video/*" hidden />
             </label>
           </div>
         </div>
       </section>
     </main>
 
-    <!-- Minimal Footer -->
     <footer class="footer-meta">
       <span>DARIN?</span>
       <span>2026</span>

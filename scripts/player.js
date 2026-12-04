@@ -11,6 +11,18 @@
     return `${m}:${String(s).padStart(2, "0")}`;
   };
 
+  const normalizeVideoPath = (entry) => {
+    if (!entry || typeof entry !== "string") return "";
+    const trimmed = entry.trim();
+    if (trimmed.startsWith("./") || trimmed.startsWith("http://") || trimmed.startsWith("https://")) {
+      return trimmed;
+    }
+    if (trimmed.startsWith("videos/") || trimmed.startsWith("assets/")) {
+      return `./${trimmed}`;
+    }
+    return `./videos/${trimmed}`;
+  };
+
   const initVideoPlayer = () => {
     const stage = document.getElementById("videoStage");
     const video = document.getElementById("guideVideo");
@@ -72,9 +84,10 @@
 
     const params = new URLSearchParams(window.location.search);
     const customVideo = params.get("v");
-    const candidates = customVideo
-      ? [customVideo]
-      : ["./guide.mp4", "./assets/video/guide.mp4"];
+
+    let candidates = customVideo
+      ? [normalizeVideoPath(customVideo)]
+      : ["./videos/guide.mp4", "./guide.mp4"];
     let candidateIdx = 0;
 
     video.addEventListener("error", () => {
@@ -167,18 +180,34 @@
       }
     });
 
-    if (window.location.protocol === "http:" || window.location.protocol === "https:") {
-      video.src = candidates[0];
-    } else {
-      fallback.classList.remove("is-hidden");
-    }
+    const startVideoSource = async () => {
+      if (window.location.protocol !== "http:" && window.location.protocol !== "https:") {
+        fallback.classList.remove("is-hidden");
+        return;
+      }
 
+      if (!customVideo && typeof fetch === "function") {
+        try {
+          const res = await fetch("./videos/playlist.json", { cache: "no-store" });
+          if (res.ok) {
+            const list = await res.json();
+            if (Array.isArray(list) && list.length > 0) {
+              const mapped = list.map(normalizeVideoPath).filter(Boolean);
+              if (mapped.length > 0) {
+                candidates = Array.from(new Set([...mapped, ...candidates]));
+              }
+            }
+          }
+        } catch {}
+      }
+
+      candidateIdx = 0;
+      video.src = candidates[0];
+    };
+
+    startVideoSource();
     syncMuteUI();
     syncPlayUI();
-
-    if (window.location.hash === "#player") {
-      document.getElementById("player")?.scrollIntoView({ behavior: "smooth", block: "center" });
-    }
   };
 
   window.DARIN_PLAYER = { init: initVideoPlayer };
