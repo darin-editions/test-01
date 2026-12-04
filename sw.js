@@ -1,17 +1,17 @@
-const CACHE_VERSION = "darin-pwa-v4.0.0";
+const CACHE_VERSION = "darin-pwa-v8.0.0";
 const APP_SHELL = [
   "./",
   "./index.html",
   "./manifest.webmanifest",
   "./videos/playlist.json",
-  "./styles/tokens.css",
-  "./styles/blueprint.css",
-  "./styles/player.css",
-  "./scripts/palettes.js",
-  "./scripts/parallax.js",
-  "./scripts/player.js",
-  "./scripts/pwa.js",
-  "./scripts/app.js",
+  "./styles/tokens.min.css",
+  "./styles/blueprint.min.css",
+  "./styles/player.min.css",
+  "./scripts/palettes.min.js",
+  "./scripts/parallax.min.js",
+  "./scripts/player.min.js",
+  "./scripts/pwa.min.js",
+  "./scripts/app.min.js",
   "./assets/icons/icon-192.png",
   "./assets/icons/icon-512.png",
   "./assets/icons/apple-touch-icon-180.png",
@@ -39,7 +39,6 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
-  // Preserve native HTTP 206 Partial Content Range streaming for smooth MP4 seeking
   if (request.headers.has("range") || url.pathname.endsWith(".mp4") || url.pathname.endsWith(".webm")) {
     event.respondWith(
       fetch(request).catch(() => caches.match(request, { ignoreSearch: true }))

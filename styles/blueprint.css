@@ -1,13 +1,13 @@
 /* ==========================================================================
-   DARIN? ULTRA-LIGHTWEIGHT 60FPS ARCHITECTURAL BLUEPRINT BACKGROUND
+   DARIN? ULTRA-LIGHTWEIGHT 60FPS ARCHITECTURAL CAD BLUEPRINT
    ========================================================================== */
 .parallax-rig {
   position: fixed;
-  inset: -44px;
+  inset: -64px;
   z-index: 0;
   pointer-events: none;
   contain: layout style paint;
-  transform: translate3d(0, 0, 0) scale(1.07);
+  transform: translate3d(0, 0, 0) scale(1.12);
   will-change: transform;
 }
 
@@ -22,13 +22,13 @@
   position: absolute;
   inset: 0;
   overflow: hidden;
-  /* 5-Color Rich Atmospheric Gradient (zero blur filter cost = 60fps on all phones) */
+  /* Pure GPU 5-stop atmospheric gradient — zero heavy blur filters */
   background:
-    radial-gradient(ellipse 85% 52% at 16% 8%, rgba(var(--a1-rgb), 0.36) 0%, rgba(var(--a1-rgb), 0.08) 46%, transparent 72%),
-    radial-gradient(ellipse 82% 52% at 86% 90%, rgba(var(--a2-rgb), 0.34) 0%, rgba(var(--a2-rgb), 0.08) 46%, transparent 72%),
+    radial-gradient(ellipse 86% 54% at 16% 8%, rgba(var(--a1-rgb), 0.36) 0%, rgba(var(--a1-rgb), 0.08) 46%, transparent 72%),
+    radial-gradient(ellipse 84% 54% at 86% 90%, rgba(var(--a2-rgb), 0.34) 0%, rgba(var(--a2-rgb), 0.08) 46%, transparent 72%),
     radial-gradient(circle at 78% 18%, rgba(var(--a4-rgb), 0.22) 0%, transparent 54%),
     radial-gradient(circle at 22% 82%, rgba(var(--a3-rgb), 0.16) 0%, transparent 56%),
-    radial-gradient(circle at 50% 48%, rgba(var(--tint-rgb), 0.42) 0%, transparent 70%),
+    radial-gradient(circle at 50% 48%, rgba(var(--tint-rgb), 0.44) 0%, transparent 70%),
     linear-gradient(168deg, var(--bg-horizon) 0%, var(--bg-mid) 46%, var(--bg-deep) 100%);
 }
 
@@ -48,7 +48,7 @@
   will-change: transform;
 }
 
-/* Crisp Node Intersections */
+/* Precision Node Intersections */
 .bp-grid-nodes {
   position: absolute;
   inset: -120px;
@@ -85,8 +85,8 @@
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(180deg, rgba(3, 5, 11, 0.48) 0%, transparent 18%, transparent 80%, rgba(3, 5, 11, 0.72) 100%),
-    radial-gradient(ellipse 90% 78% at 50% 48%, transparent 38%, rgba(3, 5, 11, 0.56) 80%, rgba(2, 3, 8, 0.88) 100%);
+    linear-gradient(180deg, rgba(3, 5, 11, 0.46) 0%, transparent 18%, transparent 80%, rgba(3, 5, 11, 0.7) 100%),
+    radial-gradient(ellipse 90% 78% at 50% 48%, transparent 38%, rgba(3, 5, 11, 0.54) 80%, rgba(2, 3, 8, 0.88) 100%);
   z-index: 4;
 }
 
