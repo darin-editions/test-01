@@ -48,9 +48,6 @@
   color: transparent;
 }
 
-
-
-
 .player-shell {
   position: relative;
   z-index: 10;
@@ -70,7 +67,12 @@
   max-width: 100%;
   max-height: 100%;
   background:
-    linear-gradient(160deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.02) 38%, rgba(var(--a1-rgb), 0.08) 100%),
+    linear-gradient(
+      160deg,
+      rgba(255, 255, 255, 0.12) 0%,
+      rgba(255, 255, 255, 0.02) 38%,
+      rgba(var(--a1-rgb), 0.08) 100%
+    ),
     var(--surface);
   border: 1px solid rgba(255, 255, 255, 0.16);
   border-radius: var(--radius-outer);
@@ -85,7 +87,9 @@
   outline: none;
   transform-style: preserve-3d;
   will-change: transform;
-  transition: width 220ms var(--ease-spring), height 220ms var(--ease-spring);
+  transition:
+    width 220ms var(--ease-spring),
+    height 220ms var(--ease-spring);
 }
 
 .video-stage {
@@ -147,7 +151,9 @@
 }
 
 @keyframes spinRing {
-  to { transform: rotate(360deg); }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .center-play-btn {
@@ -208,14 +214,21 @@
   right: 0;
   bottom: 0;
   padding: 36px 12px 10px;
-  background: linear-gradient(180deg, transparent 0%, rgba(3, 5, 10, 0.62) 44%, rgba(3, 5, 10, 0.92) 100%);
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    rgba(3, 5, 10, 0.62) 44%,
+    rgba(3, 5, 10, 0.92) 100%
+  );
   display: flex;
   flex-direction: column;
   gap: 4px;
   z-index: 5;
   opacity: 0;
   transform: translateY(5px);
-  transition: opacity 150ms ease-out, transform 150ms var(--ease-spring);
+  transition:
+    opacity 150ms ease-out,
+    transform 150ms var(--ease-spring);
 }
 
 .video-stage.is-paused .player-chrome,
@@ -301,7 +314,9 @@
     0 0 10px rgba(var(--a1-rgb), 0.55),
     0 2px 5px rgba(0, 0, 0, 0.65);
   transform: translate3d(-50%, -50%, 0) scale(0.85);
-  transition: opacity 140ms ease-out, transform 140ms var(--ease-spring);
+  transition:
+    opacity 140ms ease-out,
+    transform 140ms var(--ease-spring);
   pointer-events: none;
   opacity: 0;
   z-index: 2;
@@ -349,7 +364,9 @@
   font-size: 12px;
   font-weight: 700;
   cursor: pointer;
-  transition: background-color 140ms ease-out, transform 120ms var(--ease-spring);
+  transition:
+    background-color 140ms ease-out,
+    transform 120ms var(--ease-spring);
   touch-action: manipulation;
 }
 
@@ -397,7 +414,12 @@
   padding: 24px;
   text-align: center;
   background:
-    radial-gradient(260px 260px at 50% 42%, rgba(var(--a1-rgb), 0.24), rgba(var(--a2-rgb), 0.12) 55%, transparent 76%),
+    radial-gradient(
+      260px 260px at 50% 42%,
+      rgba(var(--a1-rgb), 0.24),
+      rgba(var(--a2-rgb), 0.12) 55%,
+      transparent 76%
+    ),
     rgba(5, 8, 15, 0.9);
   z-index: 6;
 }
@@ -410,9 +432,15 @@
   width: 68px;
   height: 68px;
   border-radius: 21px;
-  background: linear-gradient(145deg, rgba(var(--a1-rgb), 0.26), rgba(var(--a2-rgb), 0.18));
+  background: linear-gradient(
+    145deg,
+    rgba(var(--a1-rgb), 0.26),
+    rgba(var(--a2-rgb), 0.18)
+  );
   border: 1px solid rgba(255, 255, 255, 0.18);
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  box-shadow:
+    0 12px 28px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
   display: grid;
   place-items: center;
   color: var(--a3);
@@ -447,7 +475,9 @@
   font-weight: 700;
   box-shadow: 0 10px 24px rgba(var(--a1-rgb), 0.35);
   cursor: pointer;
-  transition: transform 140ms var(--ease-spring), filter 140ms ease-out;
+  transition:
+    transform 140ms var(--ease-spring),
+    filter 140ms ease-out;
   touch-action: manipulation;
 }
 
@@ -466,8 +496,10 @@
   width: 100%;
   max-width: 820px;
   display: flex;
+  justify-content: center;
   align-items: center;
-  justify-content: space-between;
+  width: 100%;
+  text-align: center;
   padding: 2px 4px;
   font-size: 11px;
   font-weight: 600;
