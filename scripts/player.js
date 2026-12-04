@@ -180,13 +180,18 @@
     const flashUI = () => {
       stage.classList.add("show-ui");
       clearTimeout(uiTimer);
-      uiTimer = setTimeout(() => stage.classList.remove("show-ui"), 2400);
+      uiTimer = setTimeout(() => stage.classList.remove("show-ui"), 850);
     };
 
     const togglePlay = () => {
-      if (video.paused) video.play().catch(() => {});
-      else video.pause();
-      flashUI();
+      if (video.paused) {
+        stage.classList.remove("show-ui");
+        clearTimeout(uiTimer);
+        video.play().catch(() => {});
+      } else {
+        video.pause();
+        flashUI();
+      }
     };
 
     // Throttled non-blocking keyframe preview seek during drag
@@ -349,7 +354,11 @@
       }
     });
 
-    video.addEventListener("play", syncPlayUI);
+    video.addEventListener("play", () => {
+      stage.classList.remove("show-ui");
+      clearTimeout(uiTimer);
+      syncPlayUI();
+    });
     video.addEventListener("pause", syncPlayUI);
     video.addEventListener("timeupdate", syncFromVideo);
 

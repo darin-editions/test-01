@@ -1,4 +1,4 @@
-const CACHE_VERSION = "darin-pwa-v8.0.0";
+const CACHE_VERSION = "darin-pwa-v10.0.0";
 const APP_SHELL = [
   "./",
   "./index.html",
