@@ -1,12 +1,21 @@
 # DARIN? — Video Guide PWA
 
-**Release:** `v22.0.0`
+**Release:** `v23.0.0`
 
 **Copyright:** `© 2026 DARIN?`
 
 **License:** Proprietary — `LicenseRef-DARIN-Proprietary`
 
 A responsive, installable, static video-guide experience built with native HTML, CSS, JavaScript, SVG, and browser PWA APIs. The project has no framework, package manager, remote font, runtime CDN, analytics script, or custom compilation step.
+
+## v23 responsive and playback refinements
+
+- The top DARIN? wordmark no longer uses text-shadow or skew transforms, avoiding the soft/blurred appearance seen on high-density phone screens.
+- The large Play/Pause button is centered at 50% on desktop and raised to 44% on narrow mobile layouts; very narrow phones use 43%, while short landscape screens use the true center.
+- The page uses viewport minimum-height sizing and vertical overflow recovery rather than a fixed-height, clipped body, so the footer remains reachable when iOS reports a short standalone viewport.
+- Play/Pause controls update their requested state immediately, then reconcile against the media element and the `play()` Promise. Network and device media-start time remains browser-controlled.
+- The old `apple-mobile-web-app-status-bar-style=black-translucent` metadata was removed. The status-bar surface follows `theme-color`; safe-area CSS remains in place.
+- The Service Worker cache is `darin-pwa-v23.0.0`.
 
 ## Project structure
 
@@ -50,24 +59,18 @@ Open the folder in VS Code and use Live Server or another local static HTTP serv
 
 ## GitHub Pages deployment
 
-This is a static site and does not need a custom GitHub Actions deployment workflow. In the repository, open **Settings → Pages** and select:
-
-- **Source:** Deploy from a branch
-- **Branch:** `main`
-- **Folder:** `/(root)`
-
-The built-in `pages build and deployment` workflow publishes changes pushed to `main`. If the existing repository still contains an old duplicate `.github/workflows/deploy-pages.yml`, remove that specific workflow file from the local working copy before committing. Do not remove `.git`.
+This repository includes `.github/workflows/deploy-pages.yml`, which publishes the site when changes are pushed to `main`. In **Repository Settings → Pages**, set **Source** to **GitHub Actions**. Do not select **Deploy from a branch** at the same time. After pushing, check the `Deploy DARIN? Blueprint PWA to GitHub Pages` workflow in the Actions tab.
 
 ## Updating the project
 
-From the root of the existing local repository:
+From the root of the existing local repository, stage only the files changed in this release (avoid `git add -A` when your working tree contains unrelated or missing media files):
 
 ```bash
-git status
-git add -A
+git status --short
+git add index.html styles/tokens.css styles/player.css scripts/player.js sw.js README.md CHANGELOG.md SOURCES-AND-STANDARDS.md QA-REPORT.md DEPLOY-COMMANDS.txt INSTALL-UPDATE.txt
 git diff --cached --check
 git diff --cached --stat
-git commit -m "Audit and modernize DARIN PWA for 2026"
+git commit -m "Fix iOS PWA layout and responsive player controls"
 git push origin main
 ```
 
@@ -97,7 +100,7 @@ This repository uses the custom proprietary notice in [`LICENSE`](./LICENSE), id
 
 ## Standards references
 
-This v22 release was reviewed against current official references, including:
+This v23 release was reviewed against current official references, including:
 
 - [MDN — Webpage metadata](https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Structuring_content/Webpage_metadata)
 - [MDN — HTML elements](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements)

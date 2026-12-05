@@ -2,18 +2,18 @@ DARIN? — GITHUB PAGES UPDATE
 
 1) Back up the current project folder.
 2) Keep the existing .git folder in your current local repository. Do not copy a .git folder from this release archive.
-3) Replace the current project files with the contents of this archive. Keep the .git folder. Remove the old duplicate .github/workflows/deploy-pages.yml only if GitHub Pages is configured to deploy from the main branch.
-4) In GitHub Repository Settings > Pages, use: Deploy from a branch / main / /(root).
+3) Overlay only the files listed in this patch onto the existing project. Keep the .git folder, the .github workflow, the videos folder and all unrelated files. Do not replace or delete the full project tree.
+4) In GitHub Repository Settings > Pages, set Source to GitHub Actions. This repository already contains .github/workflows/deploy-pages.yml; do not also select Deploy from a branch.
 5) Open a VS Code terminal at the repository root and run these commands in order:
 
-   git status
-   git add -A
+   git status --short
+   git add index.html styles/tokens.css styles/player.css scripts/player.js sw.js README.md CHANGELOG.md SOURCES-AND-STANDARDS.md QA-REPORT.md DEPLOY-COMMANDS.txt INSTALL-UPDATE.txt
    git diff --cached --check
    git diff --cached --stat
-   git commit -m "Audit and modernize DARIN PWA for 2026"
+   git commit -m "Fix iOS PWA layout and responsive player controls"
    git push origin main
 
-6) Open GitHub Actions and confirm the built-in "pages build and deployment" run is green.
+6) Open GitHub Actions and confirm the "Deploy DARIN? Blueprint PWA to GitHub Pages" workflow is green.
 7) Hard-refresh the live site. On iOS, if an installed PWA still shows stale content, close it fully and reopen it after the new Service Worker activates.
 
 The archive does not contain .git and does not perform a commit or push on your behalf.

@@ -1,13 +1,30 @@
-DARIN PWA — FINAL FILES (SOURCE ONLY)
+DARIN? PWA — v23.0.0 RESPONSIVE / iOS FIX OVERLAY
 
-This package intentionally does NOT include .git.
-Copy the contents of this DARIN-PWA folder into your EXISTING local Git repository folder.
-Do not delete or overwrite that existing repository's .git folder.
+This is an OVERLAY patch for the existing repository, not a full project replacement.
 
-Keep .github/workflows/deploy-pages.yml. This project uses GitHub Actions deployment:
-GitHub Repository -> Settings -> Pages -> Source: GitHub Actions.
+INSTALL
+1) Back up your existing project.
+2) Extract this ZIP into the existing project root and choose Merge/Replace for the listed files.
+3) Keep .git, .github, videos/, manifest.webmanifest, icons, images and all unrelated assets in place. This patch does not replace your media or icon package.
+4) The active page loads scripts/player.js and styles/player.css. An older scripts/player.min.js file in the repository is not referenced by index.html; it is legacy and not part of this patch.
+5) This project includes .github/workflows/deploy-pages.yml. In GitHub Repository Settings > Pages, choose GitHub Actions as the source.
 
-The old scripts/player.min.js is intentionally not included. Delete that obsolete file from your existing working folder if it remains; index.html now loads scripts/player.js.
+CHANGED RUNTIME FILES
+- index.html
+- styles/tokens.css
+- styles/player.css
+- scripts/player.js
+- sw.js
 
-The video remains at videos/guide.mp4 and is listed in videos/playlist.json.
-The Service Worker cache version was increased to v16.0.0.
+UPDATED PROJECT NOTES
+- README.md
+- CHANGELOG.md
+- SOURCES-AND-STANDARDS.md
+- QA-REPORT.md
+- DEPLOY-COMMANDS.txt
+
+GIT
+Run the exact explicit git add / commit / push commands from DEPLOY-COMMANDS.txt. Do not use git add -A for this patch; stage only the listed changed files so unrelated or missing media is not accidentally committed.
+
+LIMITS
+The page now allows vertical overflow when the visual viewport is shorter than the content, but WebKit has documented an iOS standalone-PWA viewport bug in which a physical screen strip is outside the page viewport. No CSS can place interactive page content in a region the browser does not expose. Test after installing the updated app on the target iOS/Android devices.

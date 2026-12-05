@@ -1,37 +1,47 @@
-# DARIN? v22 — QA and Audit Report
+# DARIN? v23 — QA and Audit Report
 
 **Audit date:** 2026-12-05
 
-**Release:** `v22.0.0`
+**Release:** `v23.0.0`
 
-## Static checks performed
+## Changes reviewed
 
-- JavaScript syntax checks with the available Node.js runtime (`node --check`) for every runtime script and the Service Worker.
-- JSON parsing for `manifest.webmanifest` and `videos/playlist.json`.
-- Tolerant HTML tree parsing and static audit for duplicate IDs, heading count, missing local references, script placement, and obsolete vendor attributes.
-- CSS syntax parsing with `tinycss2`.
-- Service Worker app-shell path audit against actual project files.
-- MP4 container and stream inspection with `ffprobe`.
-- Archive integrity check and exclusion check for `.git`, local credentials, and dependency folders (recorded after packaging).
+- Removed the deprecated `apple-mobile-web-app-status-bar-style=black-translucent` metadata while retaining `viewport-fit=cover`, the standalone web-app capability hint, page `theme-color`, and safe-area CSS.
+- Added bottom breathing room to the page layout and explicitly kept the root canvas background color aligned with the app's dark edge color.
+- Removed blur-producing `text-shadow` and `skewX()` from the top brand wordmark.
+- Changed the main Play/Pause overlay to true center on desktop, 44% on mobile, and true center again on short landscape viewports.
+- Updated the Play/Pause UI at the time of the user request and when pause is requested; retained Promise rejection handling so the state returns to Play if playback fails.
+- Prevented the player-wide pointer handler from running a second UI animation when a button or timeline control is touched.
+- Bumped the Service Worker cache from v22 to v23.
 
-## Browser and device validation limitations
+## Static checks
 
-A browser automation smoke test was attempted, but Chromium in the execution environment blocked both local HTTP and `file://` navigation with `ERR_BLOCKED_BY_ADMINISTRATOR`. Therefore no successful rendered-browser or interactive playback test is claimed in this report. Open the project through Live Server/localhost and verify it in Chrome/Edge, Firefox, Safari, and a physical iPhone before public production use.
+The following source-level checks passed for the delivered patch:
 
-## Platform and accessibility work
+- JavaScript syntax using Node.js `--check` for the five active source scripts and the Service Worker.
+- CSS parser validation using `tinycss2`.
+- JSON parse for `manifest.webmanifest` and `videos/playlist.json`.
+- HTML parse, duplicate-ID check, local asset reference check, and check that the removed status-bar metadata is absent.
+- Service Worker app-shell path check against the files in the project.
+- `ffprobe` inspection of the repository's tracked guide video (H.264/AAC, 1280×720, approximately 119.5 seconds); the media file is not part of this overlay patch.
+- Archive integrity and path-layout checks.
+- The inactive legacy `scripts/player.min.js` is not referenced by `index.html`; `node --check` reports a syntax error in that old file. It was left untouched because the live page loads `scripts/player.js`, and the release patch avoids unrelated asset deletion.
 
-- UTF-8 document and responsive viewport metadata, canonical URL, and social preview metadata.
-- Semantic header, one page-level heading, main player region, footer, keyboard skip link, and labelled controls.
-- Ordered external classic scripts in the document head using `defer`.
-- Keyboard-accessible file input, visible focus treatment, reduced-motion handling, and forced-colors fallback.
-- Safe-area padding and `vh`/`svh`/`dvh` viewport fallbacks.
-- No remote font, JavaScript CDN, CSS framework, analytics script, or runtime frontend framework dependency.
-- Service Worker uses a versioned app-shell cache, scoped cache cleanup, network-first navigation and playlist handling, and direct passthrough for media and byte-range requests.
+## Browser and device validation limits
 
-## Legal and operational scope limitations
+A Playwright/Chromium smoke test against the local HTTP server was attempted, but the execution environment blocked navigation with `ERR_BLOCKED_BY_ADMINISTRATOR`. Therefore, no successful rendered-browser test, actual touch-latency measurement, or playback test is claimed. Physical iPhone/iPad and Android tests remain required.
 
-- The included `LICENSE` is a custom proprietary notice using a project-defined SPDX `LicenseRef`; it is not an OSI-approved open-source license or a jurisdiction-specific legal opinion.
-- The identifier `DARIN?` is the supplied brand/project identifier. The actual legal rights-holder name, jurisdiction, and formal contact were not supplied and should be confirmed before formal commercial/legal reliance.
-- Supplied guide video, icons, and visual assets have not been independently rights-cleared. Verify permissions and terms for every asset before commercial distribution.
-- GitHub Pages does not configure arbitrary HTTP security response headers from repository files.
-- Physical iOS Safari testing remains necessary for motion permission prompts, native fullscreen behavior, and touch/seek feel.
+WebKit Bug 313800 reports a current iOS standalone-PWA case where the CSS/visual viewport can be shorter than the physical display, leaving a bottom strip outside the area page code can lay out. The issue remains marked NEW in the reviewed record. WebKit Bug 317153, which concerned status-bar behavior for Home Screen web apps, was marked FIXED; a WebKit engineer recommended removing the deprecated translucent status-bar metadata. The patch applies that recommendation, but it cannot guarantee that all OS/install combinations are free of the separate viewport limitation.
+
+## Manual device matrix still required
+
+| Platform                           | Required checks                                                                                                       |
+| ---------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| iPhone, Safari-installed PWA       | Footer/home-indicator clearance, status-bar background, install icon, Play/Pause response, inline playback, scrubber. |
+| iPad, Safari-installed PWA         | Portrait/landscape safe areas, centered overlay, top wordmark clarity, split-screen resizing.                         |
+| Android Chrome installed PWA       | Navigation/gesture area clearance, adaptive icon crop, Play/Pause, fullscreen, scrubber.                              |
+| Desktop Chrome/Edge/Firefox/Safari | Centered Play/Pause overlay, crisp wordmark, keyboard operation, fullscreen, resize behavior.                         |
+
+## Playback behavior boundary
+
+The custom control can update its UI immediately, but actual media startup still depends on browser media readiness, network throughput, codec/device decoding, and user-activation policy. MDN documents that `HTMLMediaElement.play()` returns a Promise and that its resolution may be delayed; the app retains the Promise handling and does not force autoplay.
