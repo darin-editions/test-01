@@ -7,7 +7,7 @@
  */
 
 const CACHE_PREFIX = "darin-pwa-";
-const CACHE_VERSION = "darin-pwa-v24.0.0";
+const CACHE_VERSION = "darin-pwa-v25.0.0";
 const APP_SCOPE = new URL(self.registration.scope);
 
 const APP_SHELL = [

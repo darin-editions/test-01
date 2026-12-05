@@ -7,10 +7,10 @@
  */
 
 (() => {
-  const PLAY_SVG = '<path d="M8 5.5v13l10.5-6.5L8 5.5z"/>';
-  const PAUSE_SVG = '<rect x="6.5" y="5" width="4" height="14" rx="1"/><rect x="13.5" y="5" width="4" height="14" rx="1"/>';
-  const MUTED_SVG = '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/>';
-  const SOUND_SVG = '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>';
+  const PLAY_SVG = '<path d="M9.15 6.35c0-.9.97-1.45 1.75-.99l8.75 5.17a1.7 1.7 0 0 1 0 2.94l-8.75 5.17c-.78.46-1.75-.09-1.75-.99V6.35Z"/>';
+  const PAUSE_SVG = '<rect x="6.7" y="5.35" width="4.35" height="13.3" rx="2.15"/><rect x="13" y="5.35" width="4.35" height="13.3" rx="2.15"/>';
+  const MUTED_SVG = '<path d="M4.5 9.3h2.35l4.05-3.15v11.7l-4.05-3.15H4.5z"/><path d="m16 9.1 5 5.8m0-5.8-5 5.8"/>';
+  const SOUND_SVG = '<path d="M4.5 9.3h2.35l4.05-3.15v11.7l-4.05-3.15H4.5z"/><path d="M14.35 9.1a4.1 4.1 0 0 1 0 5.8"/><path d="M17.15 6.65a7.55 7.55 0 0 1 0 10.7"/>';
 
   const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
 
@@ -177,8 +177,8 @@
       if (!vw || !vh || document.fullscreenElement) return;
 
       const isPortraitVideo = vh >= vw;
-      // Keep the 1px border + 6px padding on each side in sync with player.css.
-      const FRAME_INSET = 14;
+      // Keep the 1px border + 7px padding on each side in sync with player.css.
+      const FRAME_INSET = 16;
       const maxCardWidth = isPortraitVideo ? 440 : 820;
       const viewportHeight = window.visualViewport?.height || window.innerHeight;
       const shellWidth = shell?.clientWidth > 0
