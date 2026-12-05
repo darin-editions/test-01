@@ -89,12 +89,12 @@
 
     <link rel="stylesheet" href="./styles/tokens.css" />
     <link rel="stylesheet" href="./styles/blueprint.css" />
-    <link rel="stylesheet" href="./styles/player.css?v=darin-pwa-v26.0.0" />
+    <link rel="stylesheet" href="./styles/player.css?v=darin-pwa-v27.0.0" />
 
     <!-- Deferred classic scripts preserve execution order and run after HTML parsing. -->
     <script defer src="./scripts/palettes.js"></script>
     <script defer src="./scripts/parallax.js"></script>
-    <script defer src="./scripts/player.js"></script>
+    <script defer src="./scripts/player.js?v=darin-pwa-v27.0.0"></script>
     <script defer src="./scripts/pwa.js?v=darin-pwa-v26.0.0"></script>
     <script defer src="./scripts/app.js"></script>
   </head>
@@ -265,14 +265,20 @@
           >
             <svg
               id="centerPlayIcon"
-              width="26"
-              height="26"
+              class="player-icon player-icon--play"
+              data-icon="play"
+              width="28"
+              height="28"
               viewBox="0 0 24 24"
-              fill="currentColor"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
               aria-hidden="true"
               focusable="false"
             >
-              <path d="M9.15 6.35c0-.9.97-1.45 1.75-.99l8.75 5.17a1.7 1.7 0 0 1 0 2.94l-8.75 5.17c-.78.46-1.75-.09-1.75-.99V6.35Z" />
+              <polygon points="6 3 20 12 6 21 6 3" />
             </svg>
           </button>
 
@@ -320,14 +326,20 @@
                 >
                   <svg
                     id="playIcon"
-                    width="18"
-                    height="18"
+                    class="player-icon player-icon--play"
+                    data-icon="play"
+                    width="20"
+                    height="20"
                     viewBox="0 0 24 24"
-                    fill="currentColor"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
                     aria-hidden="true"
                     focusable="false"
                   >
-                    <path d="M9.15 6.35c0-.9.97-1.45 1.75-.99l8.75 5.17a1.7 1.7 0 0 1 0 2.94l-8.75 5.17c-.78.46-1.75-.09-1.75-.99V6.35Z" />
+                    <polygon points="6 3 20 12 6 21 6 3" />
                   </svg>
                 </button>
                 <button
@@ -345,15 +357,15 @@
                     viewBox="0 0 24 24"
                     fill="none"
                     stroke="currentColor"
-                    stroke-width="1.8"
+                    stroke-width="2"
                     stroke-linecap="round"
                     stroke-linejoin="round"
                     aria-hidden="true"
                     focusable="false"
                   >
-                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
-                    <line x1="23" y1="9" x2="17" y2="15" />
-                    <line x1="17" y1="9" x2="23" y2="15" />
+                    <path d="M11 5 6 9H3v6h3l5 4V5Z" />
+                    <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+                    <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
                   </svg>
                 </button>
                 <span id="timeReadout" class="time-readout" aria-live="off"
@@ -379,20 +391,23 @@
                   aria-controls="videoStage"
                 >
                   <svg
-                    width="17"
-                    height="17"
+                    id="fullIcon"
+                    class="player-icon player-icon--fullscreen"
+                    width="20"
+                    height="20"
                     viewBox="0 0 24 24"
                     fill="none"
                     stroke="currentColor"
-                    stroke-width="1.8"
+                    stroke-width="2"
                     stroke-linecap="round"
                     stroke-linejoin="round"
                     aria-hidden="true"
                     focusable="false"
                   >
-                    <path
-                      d="M8.5 4.5H6A1.5 1.5 0 0 0 4.5 6v2.5M15.5 4.5H18A1.5 1.5 0 0 1 19.5 6v2.5M19.5 15.5V18A1.5 1.5 0 0 1 18 19.5h-2.5M8.5 19.5H6A1.5 1.5 0 0 1 4.5 18v-2.5"
-                    />
+                    <path d="M8 3H5a2 2 0 0 0-2 2v3" />
+                    <path d="M21 8V5a2 2 0 0 0-2-2h-3" />
+                    <path d="M3 16v3a2 2 0 0 0 2 2h3" />
+                    <path d="M16 21h3a2 2 0 0 0 2-2v-3" />
                   </svg>
                 </button>
               </div>
