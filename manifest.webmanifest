@@ -6,17 +6,11 @@
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "display_override": [
-    "standalone",
-    "minimal-ui"
-  ],
+  "display_override": ["standalone", "minimal-ui"],
   "orientation": "any",
   "background_color": "#080B12",
   "theme_color": "#080B12",
-  "categories": [
-    "education",
-    "utilities"
-  ],
+  "categories": ["education", "utilities"],
   "icons": [
     {
       "src": "./assets/icons/icon-192.png",

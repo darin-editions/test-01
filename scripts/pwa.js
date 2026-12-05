@@ -14,7 +14,7 @@
     try {
       const registration = await navigator.serviceWorker.register("./sw.js", {
         scope: "./",
-        updateViaCache: "none"
+        updateViaCache: "none",
       });
       // Ask for an update check without blocking the first render.
       registration.update().catch((error) => {

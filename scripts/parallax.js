@@ -10,7 +10,9 @@
   const clamp = (val, min, max) => Math.max(min, Math.min(max, val));
 
   const initSpatialParallax = () => {
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
     if (reducedMotion) return;
 
     const rigEl = document.getElementById("parallaxRig");
@@ -33,7 +35,9 @@
     let orientationReceived = false;
     let sensorActive = false;
     let rafId = null;
-    const supportsFinePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+    const supportsFinePointer = window.matchMedia(
+      "(hover: hover) and (pointer: fine)",
+    ).matches;
 
     const scheduleFrame = () => {
       if (window.DARIN_SCRUBBING) return;
@@ -58,7 +62,10 @@
 
       rigEl.style.transform = `translate3d(${shiftX}px, ${shiftY}px, 0) scale(1.12)`;
       if (midEl) midEl.style.transform = `translate3d(${midX}px, ${midY}px, 0)`;
-      if (cardEl) cardEl.style.transform = supportsFinePointer ? `rotateX(${tiltX}deg) rotateY(${tiltY}deg)` : "none";
+      if (cardEl)
+        cardEl.style.transform = supportsFinePointer
+          ? `rotateX(${tiltX}deg) rotateY(${tiltY}deg)`
+          : "none";
 
       if (Math.abs(dx) > 0.001 || Math.abs(dy) > 0.001) {
         scheduleFrame();
@@ -112,8 +119,12 @@
     const bindSensors = () => {
       if (sensorsBound) return;
       sensorsBound = true;
-      window.addEventListener("deviceorientation", handleOrientation, { passive: true });
-      window.addEventListener("deviceorientationabsolute", handleOrientation, { passive: true });
+      window.addEventListener("deviceorientation", handleOrientation, {
+        passive: true,
+      });
+      window.addEventListener("deviceorientationabsolute", handleOrientation, {
+        passive: true,
+      });
       window.addEventListener("devicemotion", handleMotion, { passive: true });
     };
 
@@ -157,7 +168,10 @@
         const closeMotionGate = () => {
           motionGate.hidden = true;
           motionGate.removeEventListener("keydown", trapMotionGateFocus);
-          if (previouslyFocused instanceof HTMLElement && previouslyFocused !== document.body) {
+          if (
+            previouslyFocused instanceof HTMLElement &&
+            previouslyFocused !== document.body
+          ) {
             previouslyFocused.focus({ preventScroll: true });
           }
         };
@@ -207,26 +221,44 @@
     };
 
     if ("PointerEvent" in window) {
-      window.addEventListener("pointermove", (event) => {
-        if (event.pointerType === "mouse" || event.pointerType === "pen") {
-          onDesktopMove(event.clientX, event.clientY);
-        }
-      }, { passive: true });
+      window.addEventListener(
+        "pointermove",
+        (event) => {
+          if (event.pointerType === "mouse" || event.pointerType === "pen") {
+            onDesktopMove(event.clientX, event.clientY);
+          }
+        },
+        { passive: true },
+      );
     } else {
-      window.addEventListener("mousemove", (event) => {
-        onDesktopMove(event.clientX, event.clientY);
-      }, { passive: true });
+      window.addEventListener(
+        "mousemove",
+        (event) => {
+          onDesktopMove(event.clientX, event.clientY);
+        },
+        { passive: true },
+      );
     }
 
-    window.addEventListener("touchmove", (e) => {
-      if (sensorActive || window.DARIN_SCRUBBING || !e.touches || !e.touches[0]) return;
-      const t = e.touches[0];
-      const w = window.innerWidth || 1;
-      const h = window.innerHeight || 1;
-      targetX = -((t.clientX / w) * 2 - 1) * 0.75;
-      targetY = -((t.clientY / h) * 2 - 1) * 0.75;
-      scheduleFrame();
-    }, { passive: true });
+    window.addEventListener(
+      "touchmove",
+      (e) => {
+        if (
+          sensorActive ||
+          window.DARIN_SCRUBBING ||
+          !e.touches ||
+          !e.touches[0]
+        )
+          return;
+        const t = e.touches[0];
+        const w = window.innerWidth || 1;
+        const h = window.innerHeight || 1;
+        targetX = -((t.clientX / w) * 2 - 1) * 0.75;
+        targetY = -((t.clientY / h) * 2 - 1) * 0.75;
+        scheduleFrame();
+      },
+      { passive: true },
+    );
 
     document.addEventListener("visibilitychange", () => {
       if (!document.hidden) {
