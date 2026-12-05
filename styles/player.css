@@ -1716,3 +1716,132 @@
     height: 24px;
   }
 }
+
+/* =====================================================================
+   DARIN? PLAYER v28 — full-bleed rounded interaction scrim + true frame shadow
+   Fixes: the click/hover shade now reaches all four rounded stage corners;
+   the frame shadow uses the card's real border radius instead of filter raster.
+   ===================================================================== */
+.player-card {
+  position: relative;
+  overflow: visible !important;
+  filter: none !important;
+  -webkit-filter: none !important;
+  border-radius: var(--player-frame-radius, 30px);
+  box-shadow:
+    0 28px 76px -22px rgba(0, 0, 0, 0.56),
+    0 10px 30px -12px rgba(var(--a1-rgb), 0.18),
+    0 0 0 1px rgba(224, 240, 252, 0.07),
+    inset 0 1px 0 rgba(255, 255, 255, 0.17),
+    inset 0 0 0 1px rgba(4, 10, 18, 0.42);
+}
+
+.video-stage {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: var(--player-stage-radius, 22px);
+  clip-path: inset(0 round var(--player-stage-radius, 22px));
+  -webkit-clip-path: inset(0 round var(--player-stage-radius, 22px));
+}
+
+.video-stage video {
+  z-index: 0;
+}
+
+/* A panel-wide scrim, not a narrow rectangular strip behind the controls.
+   The stage's rounded clipping path trims the scrim to the exact same corners
+   as the media surface on desktop, mobile Safari and installed PWA. */
+.video-stage::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  display: block;
+  border-radius: inherit;
+  background:
+    radial-gradient(
+      120% 88% at 50% 0%,
+      rgba(8, 18, 31, 0.02) 0%,
+      transparent 62%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(3, 7, 13, 0.035) 0%,
+      rgba(3, 7, 13, 0.055) 42%,
+      rgba(3, 7, 13, 0.2) 70%,
+      rgba(3, 7, 13, 0.48) 100%
+    );
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 180ms ease;
+}
+
+.video-stage.is-paused::before,
+.video-stage.show-ui::before,
+.video-stage.is-scrubbing::before,
+.video-stage:focus-within::before {
+  opacity: 1;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .video-stage:hover::before {
+    opacity: 1;
+  }
+}
+
+/* Full-bleed bottom gradient reaches the stage's left and right lower corners.
+   Controls stay inset through padding, while the shading spans the full panel. */
+.player-chrome {
+  z-index: 7;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 26px 10px 10px !important;
+  gap: 7px;
+  border-radius: 0 0 var(--player-stage-radius, 22px)
+    var(--player-stage-radius, 22px);
+  background: linear-gradient(
+    180deg,
+    rgba(3, 7, 13, 0) 0%,
+    rgba(3, 7, 13, 0.07) 24%,
+    rgba(3, 7, 13, 0.3) 57%,
+    rgba(3, 7, 13, 0.78) 100%
+  ) !important;
+}
+
+.player-chrome .controls-row {
+  width: 100%;
+  min-width: 0;
+}
+
+.player-chrome .scrubber-wrap {
+  width: calc(100% - 24px);
+  max-width: 100%;
+  margin-inline: auto;
+}
+
+@media (max-width: 600px) {
+  .player-chrome {
+    padding: 23px 7px 8px !important;
+    gap: 6px;
+  }
+
+  .player-chrome .scrubber-wrap {
+    width: calc(100% - 18px);
+  }
+}
+
+@media (max-width: 360px) {
+  .player-chrome {
+    padding: 20px 6px 7px !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .video-stage::before {
+    transition: none;
+  }
+}

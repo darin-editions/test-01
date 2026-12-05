@@ -7,7 +7,7 @@
  */
 
 const CACHE_PREFIX = "darin-pwa-";
-const CACHE_VERSION = "darin-pwa-v27.0.0";
+const CACHE_VERSION = "darin-pwa-v28.0.0";
 const APP_SCOPE = new URL(self.registration.scope);
 
 const APP_SHELL = [
@@ -17,11 +17,11 @@ const APP_SHELL = [
   "./videos/playlist.json",
   "./styles/tokens.css",
   "./styles/blueprint.css",
-  "./styles/player.css?v=darin-pwa-v27.0.0",
+  "./styles/player.css?v=darin-pwa-v28.0.0",
   "./scripts/palettes.js",
   "./scripts/parallax.js",
-  "./scripts/player.js?v=darin-pwa-v27.0.0",
-  "./scripts/pwa.js?v=darin-pwa-v27.0.0",
+  "./scripts/player.js?v=darin-pwa-v28.0.0",
+  "./scripts/pwa.js?v=darin-pwa-v28.0.0",
   "./scripts/app.js",
   "./assets/icons/favicon-32.png",
   "./assets/icons/icon-72.png",
