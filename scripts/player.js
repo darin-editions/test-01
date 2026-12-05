@@ -8,12 +8,9 @@
 
 (() => {
   const PLAY_SVG = '<path d="M8 5.5v13l10.5-6.5L8 5.5z"/>';
-  const PAUSE_SVG =
-    '<rect x="6.5" y="5" width="4" height="14" rx="1"/><rect x="13.5" y="5" width="4" height="14" rx="1"/>';
-  const MUTED_SVG =
-    '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/>';
-  const SOUND_SVG =
-    '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>';
+  const PAUSE_SVG = '<rect x="6.5" y="5" width="4" height="14" rx="1"/><rect x="13.5" y="5" width="4" height="14" rx="1"/>';
+  const MUTED_SVG = '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/>';
+  const SOUND_SVG = '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>';
 
   const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
 
@@ -34,36 +31,23 @@
     try {
       const safeInput = trimmed.replaceAll("\\", "/");
       const rawPath = safeInput.split(/[?#]/, 1)[0];
-      const decodedSegments = rawPath
-        .split("/")
-        .map((segment) => decodeURIComponent(segment));
+      const decodedSegments = rawPath.split("/").map((segment) => decodeURIComponent(segment));
       if (decodedSegments.some((segment) => segment === "..")) return "";
 
-      const isAbsoluteURL =
-        /^[a-z][a-z0-9+.-]*:/i.test(safeInput) || safeInput.startsWith("//");
+      const isAbsoluteURL = /^[a-z][a-z0-9+.-]*:/i.test(safeInput) || safeInput.startsWith("//");
       const isRootPath = safeInput.startsWith("/");
       const isKnownAppFolder = /^(?:\.\/)?(?:videos|assets)\//i.test(safeInput);
-      const candidate =
-        isAbsoluteURL ||
-        isRootPath ||
-        safeInput.startsWith("./") ||
-        isKnownAppFolder
-          ? safeInput
-          : `./videos/${safeInput}`;
+      const candidate = isAbsoluteURL || isRootPath || safeInput.startsWith("./") || isKnownAppFolder
+        ? safeInput
+        : `./videos/${safeInput}`;
       const resolved = new URL(candidate, APP_BASE_URL);
 
       // Keep playlist and query-selected sources inside this app's own origin/scope.
       // This prevents accidental third-party media requests and path traversal.
-      if (
-        resolved.protocol !== APP_BASE_URL.protocol ||
-        resolved.origin !== APP_BASE_URL.origin
-      )
-        return "";
+      if (resolved.protocol !== APP_BASE_URL.protocol || resolved.origin !== APP_BASE_URL.origin) return "";
       if (!resolved.pathname.startsWith(APP_BASE_URL.pathname)) return "";
 
-      const relativePath = resolved.pathname.slice(
-        APP_BASE_URL.pathname.length,
-      );
+      const relativePath = resolved.pathname.slice(APP_BASE_URL.pathname.length);
       return `./${relativePath}${resolved.search}${resolved.hash}`;
     } catch {
       return "";
@@ -139,10 +123,7 @@
         lastTimeText = text;
         timeReadout.textContent = text;
         scrubberWrap.setAttribute("aria-valuenow", String(Math.round(r * 100)));
-        scrubberWrap.setAttribute(
-          "aria-valuetext",
-          `${formatTime(timeSec)} of ${formatTime(durationSec)}`,
-        );
+        scrubberWrap.setAttribute("aria-valuetext", `${formatTime(timeSec)} of ${formatTime(durationSec)}`);
       }
     };
 
@@ -159,10 +140,7 @@
         cancelAnimationFrame(playheadRafId);
         playheadRafId = null;
       }
-      if (
-        vfcId !== null &&
-        typeof video.cancelVideoFrameCallback === "function"
-      ) {
+      if (vfcId !== null && typeof video.cancelVideoFrameCallback === "function") {
         video.cancelVideoFrameCallback(vfcId);
         vfcId = null;
       }
@@ -199,28 +177,30 @@
       if (!vw || !vh || document.fullscreenElement) return;
 
       const isPortraitVideo = vh >= vw;
-      // The outer card has a 1px border and 6px padding on each side:
-      // 1 + 6 + 6 + 1 = 14px total frame width/height.
+      // Keep the 1px border + 6px padding on each side in sync with player.css.
       const FRAME_INSET = 14;
       const maxCardWidth = isPortraitVideo ? 440 : 820;
-      const shellWidth = shell ? shell.clientWidth : window.innerWidth - 28;
-      const shellHeight = shell ? shell.clientHeight : window.innerHeight - 132;
+      const viewportHeight = window.visualViewport?.height || window.innerHeight;
+      const shellWidth = shell?.clientWidth > 0
+        ? shell.clientWidth
+        : Math.max(1, window.innerWidth - 28);
+      const shellHeight = shell?.clientHeight > 0
+        ? shell.clientHeight
+        : Math.max(1, viewportHeight - (topbar?.offsetHeight || 44) - 72);
       const cardWidthLimit = Math.min(shellWidth, maxCardWidth);
 
-      // Size the video first, then give the card exactly the same measured
-      // inner width. This prevents the outer frame from drifting or appearing
-      // wider on one side on mobile Safari.
-      const availableVideoWidth = Math.max(160, cardWidthLimit - FRAME_INSET);
-      const availableVideoHeight = Math.max(160, shellHeight - FRAME_INSET);
+      // Never force a 160px minimum: on short/narrow visual viewports that
+      // minimum can exceed the actual layout box and push the frame outside.
+      const availableVideoWidth = Math.max(1, cardWidthLimit - FRAME_INSET);
+      const availableVideoHeight = Math.max(1, shellHeight - FRAME_INSET);
       const ratio = vw / vh;
-      const finalW = Math.floor(
-        Math.min(availableVideoWidth, availableVideoHeight * ratio),
-      );
-      const finalH = Math.floor(finalW / ratio);
+      const finalW = Math.max(1, Math.floor(Math.min(availableVideoWidth, availableVideoHeight * ratio)));
+      const finalH = Math.max(1, Math.floor(finalW / ratio));
 
       stage.style.width = `${finalW}px`;
       stage.style.height = `${finalH}px`;
-      const outerFrameWidth = finalW + FRAME_INSET;
+      stage.style.maxWidth = "100%";
+      const outerFrameWidth = Math.min(shellWidth, finalW + FRAME_INSET);
       if (playerCard) {
         playerCard.style.width = `${outerFrameWidth}px`;
         playerCard.style.maxWidth = "100%";
@@ -229,10 +209,7 @@
         topbar.style.width = `${outerFrameWidth}px`;
         topbar.style.maxWidth = "100%";
       }
-      document.documentElement.style.setProperty(
-        "--player-frame-width",
-        `${outerFrameWidth}px`,
-      );
+      document.documentElement.style.setProperty("--player-frame-width", `${outerFrameWidth}px`);
       stage.classList.add("has-video");
       stage.classList.toggle("is-narrow", finalW < 270);
       cachedTrackRect = null;
@@ -252,10 +229,7 @@
       stage.classList.toggle("is-paused", paused);
       centerPlayIcon.innerHTML = paused ? PLAY_SVG : PAUSE_SVG;
       playIcon.innerHTML = paused ? PLAY_SVG : PAUSE_SVG;
-      centerPlayBtn.setAttribute(
-        "aria-label",
-        paused ? "Play video" : "Pause video",
-      );
+      centerPlayBtn.setAttribute("aria-label", paused ? "Play video" : "Pause video");
       playBtn.setAttribute("aria-label", paused ? "Play" : "Pause");
       playBtn.setAttribute("aria-pressed", String(!paused));
       if (!paused) startPlayheadLoop();
@@ -264,12 +238,16 @@
 
     const syncMuteUI = () => {
       muteIcon.innerHTML = video.muted ? MUTED_SVG : SOUND_SVG;
-      muteBtn.setAttribute(
-        "aria-label",
-        video.muted ? "Unmute audio" : "Mute audio",
-      );
+      muteBtn.setAttribute("aria-label", video.muted ? "Unmute audio" : "Mute audio");
       muteBtn.setAttribute("aria-pressed", String(video.muted));
       muteBtn.classList.toggle("is-accent", !video.muted);
+    };
+
+    const syncFullscreenUI = () => {
+      const isFullscreen = document.fullscreenElement === stage || Boolean(video.webkitDisplayingFullscreen);
+      const label = isFullscreen ? "Exit fullscreen" : "Enter fullscreen";
+      fullBtn.setAttribute("aria-label", label);
+      fullBtn.setAttribute("title", label);
     };
 
     const flashUI = () => {
@@ -282,9 +260,7 @@
       if (playRequestPending || (!video.paused && !video.ended)) return;
 
       if (video.ended) {
-        try {
-          video.currentTime = 0;
-        } catch {}
+        try { video.currentTime = 0; } catch {}
       }
 
       playRequestPending = true;
@@ -309,26 +285,22 @@
         return;
       }
 
-      Promise.resolve(playPromise)
-        .then(() => {
-          if (requestToken !== playRequestToken) return;
-          playRequestPending = false;
-          stage.classList.remove("is-starting");
-          setPlayerStatus("");
-          syncPlayUI();
-        })
-        .catch((error) => {
-          if (requestToken !== playRequestToken) return;
-          playRequestPending = false;
-          stage.classList.remove("is-starting");
-          if (error?.name !== "AbortError") {
-            setPlayerStatus(
-              "Playback could not start. Check the video connection and tap Play to retry.",
-            );
-            console.warn("[DARIN] Playback request rejected", error);
-          }
-          syncPlayUI();
-        });
+      Promise.resolve(playPromise).then(() => {
+        if (requestToken !== playRequestToken) return;
+        playRequestPending = false;
+        stage.classList.remove("is-starting");
+        setPlayerStatus("");
+        syncPlayUI();
+      }).catch((error) => {
+        if (requestToken !== playRequestToken) return;
+        playRequestPending = false;
+        stage.classList.remove("is-starting");
+        if (error?.name !== "AbortError") {
+          setPlayerStatus("Playback could not start. Check the video connection and tap Play to retry.");
+          console.warn("[DARIN] Playback request rejected", error);
+        }
+        syncPlayUI();
+      });
     };
 
     const pausePlayback = () => {
@@ -376,10 +348,7 @@
       if (!video.seeking && elapsed >= 115) {
         performPreviewSeek();
       } else if (previewSeekTimer === null) {
-        previewSeekTimer = setTimeout(
-          performPreviewSeek,
-          Math.max(40, 115 - elapsed),
-        );
+        previewSeekTimer = setTimeout(performPreviewSeek, Math.max(40, 115 - elapsed));
       }
     };
 
@@ -387,9 +356,7 @@
       if (!cachedTrackRect || cachedTrackRect.width <= 0) {
         cachedTrackRect = scrubberTrack.getBoundingClientRect();
       }
-      dragRatio = clamp01(
-        (clientX - cachedTrackRect.left) / cachedTrackRect.width,
-      );
+      dragRatio = clamp01((clientX - cachedTrackRect.left) / cachedTrackRect.width);
       if (visualRafId === null) {
         visualRafId = requestAnimationFrame(() => {
           visualRafId = null;
@@ -459,13 +426,9 @@
 
     scrubberWrap.addEventListener("pointercancel", finishDrag);
     scrubberWrap.addEventListener("lostpointercapture", finishDrag);
-    scrubberWrap.addEventListener(
-      "touchmove",
-      (e) => {
-        if (dragging) e.stopPropagation();
-      },
-      { passive: true },
-    );
+    scrubberWrap.addEventListener("touchmove", (e) => {
+      if (dragging) e.stopPropagation();
+    }, { passive: true });
 
     video.addEventListener("seeked", () => {
       if (!dragging) {
@@ -497,25 +460,36 @@
       setPlayerStatus("");
       syncPlayUI();
     });
-    video.addEventListener("canplay", () =>
-      stage.classList.remove("is-buffering"),
-    );
+    video.addEventListener("canplay", () => stage.classList.remove("is-buffering"));
     video.addEventListener("resize", fitStageToVideo);
 
+    let fitRafId = null;
+    const scheduleStageFit = () => {
+      if (fitRafId !== null) return;
+      fitRafId = requestAnimationFrame(() => {
+        fitRafId = null;
+        fitStageToVideo();
+      });
+    };
+
     if (typeof ResizeObserver !== "undefined" && shell) {
-      const ro = new ResizeObserver(() => fitStageToVideo());
+      const ro = new ResizeObserver(scheduleStageFit);
       ro.observe(shell);
     } else {
-      window.addEventListener("resize", fitStageToVideo, { passive: true });
+      window.addEventListener("resize", scheduleStageFit, { passive: true });
     }
 
-    window.addEventListener("orientationchange", () =>
-      setTimeout(fitStageToVideo, 180),
-    );
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener("resize", scheduleStageFit, { passive: true });
+    }
+    window.addEventListener("orientationchange", () => setTimeout(scheduleStageFit, 180));
     document.addEventListener("fullscreenchange", () => {
       cachedTrackRect = null;
-      if (!document.fullscreenElement) setTimeout(fitStageToVideo, 60);
+      syncFullscreenUI();
+      if (!document.fullscreenElement) setTimeout(scheduleStageFit, 60);
     });
+    video.addEventListener("webkitbeginfullscreen", syncFullscreenUI);
+    video.addEventListener("webkitendfullscreen", syncFullscreenUI);
 
     const params = new URLSearchParams(window.location.search);
     const customVideo = params.get("v");
@@ -531,7 +505,7 @@
       console.error("[DARIN] Video playback error", {
         code: mediaError?.code ?? null,
         message: mediaError?.message ?? "Unknown media error",
-        source: video.currentSrc || video.src,
+        source: video.currentSrc || video.src
       });
       playRequestPending = false;
       playRequestToken += 1;
@@ -543,9 +517,7 @@
       } else {
         stage.classList.remove("is-buffering", "is-starting");
         fallback.classList.remove("is-hidden");
-        setPlayerStatus(
-          "The video could not be loaded. Refresh the page or check the video file.",
-        );
+        setPlayerStatus("The video could not be loaded. Refresh the page or check the video file.");
       }
     });
 
@@ -580,19 +552,11 @@
     video.addEventListener("click", (event) => {
       if (event.target === video) togglePlay(event);
     });
-    stage.addEventListener(
-      "pointerdown",
-      (event) => {
-        // Do not trigger a second UI animation under a button or timeline tap.
-        if (
-          event.target instanceof Element &&
-          event.target.closest("button, .scrubber-wrap")
-        )
-          return;
-        flashUI();
-      },
-      { passive: true },
-    );
+    stage.addEventListener("pointerdown", (event) => {
+      // Do not trigger a second UI animation under a button or timeline tap.
+      if (event.target instanceof Element && event.target.closest("button, .scrubber-wrap")) return;
+      flashUI();
+    }, { passive: true });
 
     muteBtn.addEventListener("click", () => {
       video.muted = !video.muted;
@@ -604,17 +568,13 @@
       speedIdx = (speedIdx + 1) % speeds.length;
       video.playbackRate = speeds[speedIdx];
       speedBtn.textContent = `${speeds[speedIdx]}x`;
-      speedBtn.setAttribute(
-        "aria-label",
-        `Playback speed: ${speeds[speedIdx]}x`,
-      );
+      speedBtn.setAttribute("aria-label", `Playback speed: ${speeds[speedIdx]}x`);
       flashUI();
     });
 
     fullBtn.addEventListener("click", () => {
       if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
-      else if (stage.requestFullscreen)
-        stage.requestFullscreen().catch(() => {});
+      else if (stage.requestFullscreen) stage.requestFullscreen().catch(() => {});
       else if (video.webkitEnterFullscreen) video.webkitEnterFullscreen();
     });
 
@@ -654,19 +614,10 @@
 
     document.addEventListener("keydown", (e) => {
       const target = e.target;
-      const interactiveTarget =
-        target instanceof Element &&
-        target.closest(
-          'button, input, textarea, select, [contenteditable="true"], [role="slider"]',
-        );
-      if (
-        interactiveTarget ||
-        e.altKey ||
-        e.ctrlKey ||
-        e.metaKey ||
-        e.defaultPrevented
-      )
-        return;
+      const interactiveTarget = target instanceof Element && target.closest(
+        'button, input, textarea, select, [contenteditable="true"], [role="slider"]'
+      );
+      if (interactiveTarget || e.altKey || e.ctrlKey || e.metaKey || e.defaultPrevented) return;
       if (e.code === "Space" || e.key.toLowerCase() === "k") {
         e.preventDefault();
         togglePlay();
@@ -690,17 +641,13 @@
 
       if (!isFileProtocol && !customVideo && typeof fetch === "function") {
         try {
-          const res = await fetch("./videos/playlist.json", {
-            cache: "no-store",
-          });
+          const res = await fetch("./videos/playlist.json", { cache: "no-store" });
           if (res.ok) {
             const list = await res.json();
             if (Array.isArray(list) && list.length > 0) {
               const mapped = list.map(normalizeVideoPath).filter(Boolean);
               if (mapped.length > 0) {
-                activeCandidates = Array.from(
-                  new Set([...mapped, ...activeCandidates]),
-                );
+                activeCandidates = Array.from(new Set([...mapped, ...activeCandidates]));
               }
             }
           }
@@ -720,6 +667,7 @@
     startVideoSource();
     syncMuteUI();
     syncPlayUI();
+    syncFullscreenUI();
   };
 
   window.DARIN_PLAYER = { init: initVideoPlayer };
