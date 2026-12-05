@@ -7,7 +7,7 @@
  */
 
 const CACHE_PREFIX = "darin-pwa-";
-const CACHE_VERSION = "darin-pwa-v25.0.0";
+const CACHE_VERSION = "darin-pwa-v26.0.0";
 const APP_SCOPE = new URL(self.registration.scope);
 
 const APP_SHELL = [
@@ -17,11 +17,11 @@ const APP_SHELL = [
   "./videos/playlist.json",
   "./styles/tokens.css",
   "./styles/blueprint.css",
-  "./styles/player.css",
+  "./styles/player.css?v=darin-pwa-v26.0.0",
   "./scripts/palettes.js",
   "./scripts/parallax.js",
   "./scripts/player.js",
-  "./scripts/pwa.js",
+  "./scripts/pwa.js?v=darin-pwa-v26.0.0",
   "./scripts/app.js",
   "./assets/icons/favicon-32.png",
   "./assets/icons/icon-72.png",
@@ -45,11 +45,18 @@ const isInsideAppScope = (url) =>
 const getAppShellURL = (relativePath) => new URL(relativePath, APP_SCOPE).href;
 
 self.addEventListener("install", (event) => {
+  // Precache the complete new shell, then wait for the user to accept the update.
+  // On a first install there is no previous controller, so normal activation proceeds.
   event.waitUntil(
     caches.open(CACHE_VERSION)
       .then((cache) => cache.addAll(APP_SHELL))
-      .then(() => self.skipWaiting())
   );
+});
+
+self.addEventListener("message", (event) => {
+  if (event.data && event.data.type === "DARIN_SKIP_WAITING") {
+    event.waitUntil(self.skipWaiting());
+  }
 });
 
 self.addEventListener("activate", (event) => {
