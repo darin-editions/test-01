@@ -7,13 +7,14 @@
  */
 
 const CACHE_PREFIX = "darin-pwa-";
-const CACHE_VERSION = "darin-pwa-v22.0.0";
+const CACHE_VERSION = "darin-pwa-v23.0.0";
 const APP_SCOPE = new URL(self.registration.scope);
 
 const APP_SHELL = [
   "./",
   "./index.html",
   "./manifest.webmanifest",
+  "./browserconfig.xml",
   "./videos/playlist.json",
   "./styles/tokens.css",
   "./styles/blueprint.css",
@@ -23,19 +24,31 @@ const APP_SHELL = [
   "./scripts/player.js",
   "./scripts/pwa.js",
   "./scripts/app.js",
+  "./assets/icons/favicon.ico",
+  "./assets/icons/favicon.svg",
+  "./assets/icons/favicon-16.png",
   "./assets/icons/favicon-32.png",
+  "./assets/icons/favicon-48.png",
+  "./assets/icons/icon.svg",
   "./assets/icons/icon-72.png",
   "./assets/icons/icon-96.png",
   "./assets/icons/icon-128.png",
   "./assets/icons/icon-144.png",
   "./assets/icons/icon-152.png",
   "./assets/icons/icon-192.png",
+  "./assets/icons/icon-256.png",
   "./assets/icons/icon-384.png",
   "./assets/icons/icon-512.png",
   "./assets/icons/icon-maskable-192.png",
   "./assets/icons/icon-maskable-512.png",
+  "./assets/icons/app-icon-1024.png",
+  "./assets/icons/app-icon-maskable-1024.png",
+  "./assets/icons/apple-touch-icon-120.png",
+  "./assets/icons/apple-touch-icon-152.png",
+  "./assets/icons/apple-touch-icon-167.png",
   "./assets/icons/apple-touch-icon-180.png",
-  "./assets/icons/icon.svg",
+  "./assets/icons/safari-pinned-tab.svg",
+  "./assets/icons/mstile-150.png",
   "./assets/images/video-poster-v22.webp"
 ];
 
